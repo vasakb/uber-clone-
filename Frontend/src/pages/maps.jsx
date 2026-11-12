@@ -40,10 +40,12 @@ const maps = () => {
 
   const address = ActiveInput === "pickup" ? pickuploc : droploc;
 
-  if (address.trim().length < 3) {
+  if (!address || address.trim().length < 3) {
     setSuggestions([]);
     return;
   }
+
+  let isMounted = true;
 
   const timer = setTimeout(async () => {
     try {
@@ -53,7 +55,6 @@ const maps = () => {
       console.log("Address:", address);
 
       const response = await axios.get(
-        
         `${import.meta.env.VITE_BASE_URL}/maps/suggestions`,
         {
           params: {
@@ -68,14 +69,19 @@ const maps = () => {
 
       console.log(response.data);
 
-      setSuggestions(response.data);
+      if (isMounted) {
+        setSuggestions(response.data);
+      }
 
     } catch (error) {
       console.log(error);
     }
-  }, 400);
+  }, 300);
 
-  return () => clearTimeout(timer);
+  return () => {
+    isMounted = false;
+    clearTimeout(timer);
+  };
 
 }, [pickuploc, droploc, ActiveInput]);
 
