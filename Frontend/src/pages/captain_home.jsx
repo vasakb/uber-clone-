@@ -1,0 +1,170 @@
+import React, { useRef, useState } from 'react'
+import Ride_popup from '../components/Ridepopup'
+import Ride_Details from '../components/Ride_Details';
+import cap_logo from '../assets/cap_logo.png'
+import gsap from 'gsap'
+import { useGSAP } from '@gsap/react';
+
+const CaptainHome = () => {
+
+  const [ride_popup_open, setride_popup_open] = useState(false);
+  const [ride_details_open, setride_details_open] = useState(false);
+
+  const ridepopup=useRef(null);
+  const ridedetails_pannel=useRef(null);
+
+  /* animation for ride popup */
+  useGSAP(()=>{
+    if(ride_popup_open){
+        gsap.set(ridepopup.current,{
+            display:"block"
+        })
+        gsap.to(ridepopup.current,{
+            transform:"translateY(0)",
+            duration:0.6,
+            ease:"power2.inOut"
+        })
+    }
+    else{
+        gsap.to(ridepopup.current,{
+            transform:"translateY(100%)",
+            duration:0.6,
+            ease:"power2.inOut",
+
+            onComplete:()=>{
+                gsap.to(ridepopup.current,{
+                    display:"none"
+                })
+            }
+        })
+    }
+  },[ride_popup_open])
+
+  /* ride details pannel animation */
+  useGSAP(()=>{
+
+    if(ride_details_open){
+
+      gsap.set(ridedetails_pannel.current,{
+        display:"block"
+      })
+      gsap.to(ridedetails_pannel.current,{
+        transform:"translateY(0)",
+        duration:0.6,
+        ease:"power2.inOut"
+      })
+
+    }
+    else{
+      gsap.to(ridedetails_pannel.current,{
+
+        transform:"translateY(100%)",
+        duration:0.6,
+        ease:"power2.inOut",
+
+        onComplete:()=>{
+          gsap.to(ridedetails_pannel.current,{
+            display:"none"
+          })
+        }
+
+      })
+    }
+  },[ride_details_open])
+
+  return (
+    <div className='relative h-screen w-full bg-white'>
+
+      {/* Map */}
+      <div className='absolute top-0 h-2/3 w-full'>
+        <img
+          src="../src/assets/map_gif_img.gif"
+          alt="Map"
+          className='h-full w-full object-cover'
+        />
+      </div>
+
+      {/* Captain Dashboard */}
+      <div className='absolute bottom-0 w-full rounded-t-3xl bg-white p-5 shadow-lg'>
+
+        {/* Profile and Earnings */}
+        <div className='flex items-center justify-between'>
+
+          <div className='flex items-center gap-3'>
+            <div className='h-12 w-12 overflow-hidden rounded-full border'>
+              <img
+                src={cap_logo}
+                alt="Captain logo"
+                className='h-full w-full object-cover'
+              />
+            </div>
+
+            <div>
+              <h2 className='text-lg font-bold text-gray-800'>
+                Captain name
+              </h2>
+              <p className='text-xs text-gray-400'>Basic level</p>
+            </div>
+          </div>
+
+          <div className='text-right'>
+            <h1 className='text-xl font-bold text-gray-900'>₹295.20</h1>
+            <p className='text-xs text-gray-400'>Earned</p>
+          </div>
+
+        </div>
+
+        {/* Performance Details */}
+        <div className='mt-4 flex justify-around rounded-2xl bg-gray-100 p-3'>
+
+          <div className='text-center'>
+            <i className='ri-time-line text-xl'></i>
+            <h5 className='font-bold'>10.2</h5>
+            <p className='text-xs text-gray-500'>Hours Online</p>
+          </div>
+
+          <div className='text-center'>
+            <i className='ri-speed-up-line text-xl'></i>
+            <h5 className='font-bold'>30 KM</h5>
+            <p className='text-xs text-gray-500'>Distance</p>
+          </div>
+
+          <div className='text-center'>
+            <i className='ri-booklet-line text-xl'></i>
+            <h5 className='font-bold'>20</h5>
+            <p className='text-xs text-gray-500'>Total Jobs</p>
+          </div>
+
+        </div>
+
+        {/* Go Online Button */}
+        <button
+            onClick={()=>{
+                setride_popup_open(true);
+            }}
+            className='mt-4 w-full block text-center rounded-xl bg-green-600 py-3 font-semibold text-white'>
+          Go Online
+        </button>
+
+      </div>
+
+      {/* ride pop up */}
+      <div ref={ridepopup} className='absolute h-fit w-full {border-2 border-red-700} top-[190px] translate-y-full hidden'>
+        <Ride_popup 
+          setride_popup_open={setride_popup_open}
+          setride_details_open={setride_details_open}
+        />
+      </div>
+
+      {/* ride details pannel */}
+      <div ref={ridedetails_pannel} className='absolute h-fit w-full {border-2 border-pink-700} top-[60px] translate-y-full hidden'>
+
+        <Ride_Details setride_details_open={setride_details_open}/>
+      
+      </div>
+
+    </div>
+  )
+}
+
+export default CaptainHome
