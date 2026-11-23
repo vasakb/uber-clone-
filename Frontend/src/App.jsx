@@ -11,7 +11,6 @@ import Mappage from './pages/maps'
 import  UserProtectorWrapper from './pages/UserProtectorWrapper'
 import CaptainProtectorWrapper from './pages/CaptainProtectorWrapper'
 import Wait_for_driver from './components/driver_info'
-import Finish_Ride from './pages/Finish_Ride'
 
 
 const App = () => {
@@ -60,12 +59,6 @@ const App = () => {
           </CaptainProtectorWrapper>
         } 
       />
-
-      <Route path='/finish_ride' element={
-        <Finish_Ride/>
-      }/>
-
-
 
     </Routes>
 

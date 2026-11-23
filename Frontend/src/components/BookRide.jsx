@@ -1,5 +1,10 @@
 
 import React from "react";
+import axios from 'axios'
+import { SocketContext } from "../SocketContext";
+import { useContext } from "react";
+import DriverInfo from "./driver_info";
+
 
 function BookRide_pannel(props) {
 
@@ -10,7 +15,36 @@ function BookRide_pannel(props) {
     setConfirmRideOpen=false;
     setdriverpannelOpen=false
 
-    } */
+  } */ 
+
+  const ridecreation = async ()=>{
+    
+    try{
+      const response = await axios.post(
+        `${import.meta.env.VITE_BASE_URL}/rides/create_ride`,
+        {
+          pickuploc: props.pickuploc,
+          droploc: props.droploc,
+          vehicle_type: props.vehicle_type || "car"
+        },
+        {
+          headers: {
+            Authorization: `Bearer ${localStorage.getItem("token")}`
+          },
+          withCredentials: true
+        }
+      );
+
+      console.log("Ride created sucessfully!!",response.data);
+
+      return response.data;
+
+    }
+    catch (error) {
+      console.log("Error creating ride:", error.response?.data || error.message);
+    }
+  }
+  
   return (
     <div className="w-full bg-white px-5 pt-3 pb-5 rounded-t-2xl">
 
@@ -33,7 +67,13 @@ function BookRide_pannel(props) {
       <div className="w-full h-[125px] flex justify-center items-center mb-2">
 
         <img
-          src=""
+          src={
+            props.vehicle_type === 'motorcycle'
+              ? "https://www.uber-assets.com/image/upload/f_auto,q_auto:eco,c_fill,h_368,w_552/v1649231091/assets/2c/7fa194-c954-49b2-9c6d-a3b8601370f5/original/Uber_Moto_orange_312x208_pixels_Mobile.png"
+              : props.vehicle_type === 'auto'
+              ? "https://www.uber-assets.com/image/upload/f_auto,q_auto:eco,c_fill,h_368,w_552/v1648431773/assets/1d/db8c56-0204-4ce4-81ce-56a11a07fe98/original/Uber_Auto_558x372_pixels_Desktop.png"
+              : "https://www.uber-assets.com/image/upload/f_auto,q_auto:eco,c_fill,h_368,w_552/v1548646935/assets/64/93c255-87c8-4e2e-9429-cf709bf1b838/original/UberX.png"
+          }
           className="h-full w-auto object-contain"
           alt="Vehicle"
         />
@@ -42,12 +82,12 @@ function BookRide_pannel(props) {
 
       {/* Vehicle Details */}
       <div className="text-center mb-4">
-        <h2 className="text-lg font-bold text-gray-900">
-          UberGo
+        <h2 className="text-lg font-bold text-gray-900 capitalize">
+          {props.vehicle_type === 'motorcycle' ? 'Moto' : props.vehicle_type === 'auto' ? 'UberAuto' : 'UberGo'}
         </h2>
 
         <p className="text-xs text-gray-500 mt-1">
-          Affordable, comfortable rides
+          {props.vehicle_type === 'motorcycle' ? 'Affordable motorcycle rides' : props.vehicle_type === 'auto' ? 'Affordable Auto rides' : 'Affordable, comfortable rides'}
         </p>
       </div>
 
@@ -93,7 +133,7 @@ function BookRide_pannel(props) {
           </h3>
 
           <h2 className="text-lg font-bold text-gray-900">
-            ₹193.20
+            ₹{props.fare?.[props.vehicle_type || 'car'] || 193.20}
           </h2>
         </div>
 
@@ -104,12 +144,12 @@ function BookRide_pannel(props) {
         className="w-full bg-green-600 hover:bg-green-700 text-white font-semibold py-3 rounded-lg mt-4"
         onClick={()=>{
           //confirmride pannel should go down and driverinfo pannel should come up 
-          props.setConfirmRideOpen(false);
-          props.setdriverpannelOpen(true);
+          ridecreation();
         }}
       >
         Book this Ride 
       </button>
+      
 
     </div>
   );

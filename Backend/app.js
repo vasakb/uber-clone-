@@ -15,7 +15,7 @@ const cookieparser=require('cookie-parser');
 app.use(express.json());
 app.use(express.urlencoded({extended:true}));
 app.use(cors({
-    origin: "http://localhost:5173",
+    origin: true,
     credentials: true
 }));
 app.use(cookieparser());
@@ -23,6 +23,7 @@ app.use(cookieparser());
 app.use("/users",userRoutes);
 //if the url begins with /users then remove the /users part and go to the userRoutes file
 app.use("/captain",captainRouter);
+app.use("/captains",captainRouter);
 
 app.use("/maps",mapsRouter);
 //if the url begins with "/maps" then remove the /maps part and go to the mapsRouter file

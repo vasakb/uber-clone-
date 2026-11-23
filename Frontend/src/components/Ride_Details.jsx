@@ -1,11 +1,46 @@
 
-import React from 'react'
-import { Link } from 'react-router-dom';
+import React, { useState } from 'react'
+import axios from 'axios'
 
 const Ride_Details = (props) => {
-  /* props={
-    setride_details_open=false
-  } */
+
+  /* 
+    setride_details_open={setride_details_open}
+    setcaptain_confirmed_open={setcaptain_confirmed_open}
+    ride_info={ride_info}
+
+  */
+
+  const [otp, setOtp] = useState('');
+  const [loading, setLoading] = useState(false);
+
+  async function startRide(){
+    try{
+      const response = await axios.post(`${import.meta.env.VITE_BASE_URL}/rides/start_ride`,
+        {
+          rideId: props.ride_info?._id
+        },
+        {
+          headers: {
+            Authorization: `Bearer ${localStorage.getItem('token')}`
+          }
+        }
+      );
+
+      /* response = {
+        ---
+        ---
+        data:{
+          modified_ride object
+        }
+      } */
+
+    }
+    catch(err){
+      console.log("Error updating ride status:", err.message);
+    }
+  }
+  
   return (
     <div className='w-full rounded-t-3xl bg-white px-5 py-5 shadow-2xl'>
 
@@ -89,7 +124,7 @@ const Ride_Details = (props) => {
           </h4>
 
           <p className='mt-1 text-sm text-gray-500'>
-            Pickup location address goes here
+            {props.ride_info?.pickuploc || "Pickup location address goes here"}
           </p>
         </div>
 
@@ -106,7 +141,7 @@ const Ride_Details = (props) => {
           </h4>
 
           <p className='mt-1 text-sm text-gray-500'>
-            Drop location address goes here
+            {props.ride_info?.droploc || "Drop location address goes here"}
           </p>
         </div>
 
@@ -116,13 +151,23 @@ const Ride_Details = (props) => {
       <div className='flex items-center justify-between border-b border-gray-200 py-3'>
 
         <div className='flex items-center gap-3'>
-          <i className='ri-car-fill text-xl text-gray-600'></i>
+          <img 
+            src={
+              props.ride_info?.vehicle_type === 'motorcycle'
+                ? "https://www.uber-assets.com/image/upload/f_auto,q_auto:eco,c_fill,h_368,w_552/v1649231091/assets/2c/7fa194-c954-49b2-9c6d-a3b8601370f5/original/Uber_Moto_orange_312x208_pixels_Mobile.png"
+                : props.ride_info?.vehicle_type === 'auto'
+                ? "https://www.uber-assets.com/image/upload/f_auto,q_auto:eco,c_fill,h_368,w_552/v1648431773/assets/1d/db8c56-0204-4ce4-81ce-56a11a07fe98/original/Uber_Auto_558x372_pixels_Desktop.png"
+                : "https://www.uber-assets.com/image/upload/f_auto,q_auto:eco,c_fill,h_368,w_552/v1548646935/assets/64/93c255-87c8-4e2e-9429-cf709bf1b838/original/UberX.png"
+            }
+            alt="Vehicle"
+            className="h-10 w-16 object-contain"
+          />
 
           <div>
-            <h4 className='text-sm font-bold text-gray-800'>
-              UberGo
+            <h4 className='text-sm font-bold text-gray-800 capitalize'>
+              {props.ride_info?.vehicle_type || "UberGo"}
             </h4>
-            <p className='text-xs text-gray-500'>4 Seats</p>
+            <p className='text-xs text-gray-500'>Fare: ₹{props.ride_info?.fare || "0"}</p>
           </div>
         </div>
 
@@ -135,15 +180,15 @@ const Ride_Details = (props) => {
 
       </div>
 
-      {/* Fare */}
-      <div className='mt-4 flex items-center justify-between'>
-        <h3 className='font-semibold text-gray-700'>
-          Total Earnings
-        </h3>
-
-        <h2 className='text-2xl font-bold text-gray-900'>
-          ₹193.20
-        </h2>
+      {/* OTP Input */}
+      <div className='mt-4'>
+        <input 
+          type="text" 
+          value={otp}
+          onChange={(e) => setOtp(e.target.value)}
+          placeholder="Enter otp..." 
+          className='w-full rounded-xl bg-gray-100 px-4 py-3 text-center text-lg font-bold tracking-widest text-gray-900 outline-none focus:ring-2 focus:ring-green-500'
+        />
       </div>
 
       {/* Action Buttons */}
@@ -155,16 +200,20 @@ const Ride_Details = (props) => {
           }}
           className='w-1/2 rounded-xl bg-gray-200 py-3 font-semibold text-gray-700'
         >
-
           Ignore
         </button>
 
-        <Link
-          to={"/finish_ride"}
-          className='w-1/2 block rounded-xl text-center bg-green-600 py-3 font-semibold text-white'
+        <button
+          onClick={()=>{
+            props.setride_details_open(false)
+            props.setcaptain_confirmed_open(true)
+            startRide();
+          }}
+          disabled={loading}
+          className='w-1/2 block rounded-xl text-center bg-green-600 py-3 font-semibold text-white hover:bg-green-700 transition-colors disabled:opacity-50'
         >
-          Confirm Ride
-        </Link>
+          {loading ? "Confirming..." : "Confirm Ride"}
+        </button>
 
       </div>
 

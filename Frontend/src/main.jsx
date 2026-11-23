@@ -5,13 +5,16 @@ import './index.css'
 import App from './App.jsx'
 import UserContext from './UserContext.jsx'
 import CaptainContext from './CaptainContext.jsx'
+import SocketProvider from './SocketContext.jsx'
 
 createRoot(document.getElementById('root')).render(
-  <BrowserRouter>
-    <UserContext>
-      <CaptainContext>
-        <App />
-      </CaptainContext>
-    </UserContext>
-  </BrowserRouter>
+  <SocketProvider>
+    <BrowserRouter>
+      <UserContext>
+        <CaptainContext>
+          <App />
+        </CaptainContext>
+      </UserContext>
+    </BrowserRouter>
+  </SocketProvider>
 )

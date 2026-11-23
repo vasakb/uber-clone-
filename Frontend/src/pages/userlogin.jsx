@@ -28,6 +28,12 @@ const userlogin = () => {
       withCredentials: true
     });
 
+    /* response = {
+      message:"user can login",
+      user: user object , 
+      token:token
+    } */
+
     console.log(response);
 
     if(response.status===200 || response.status===201){
@@ -69,11 +75,11 @@ const userlogin = () => {
           }}
           placeholder='enter ur password...'
         />
-        <Link
-          to={"/maps"}
+        <button
+          type="submit"
           className='h-fit w-fit m-auto ml-[10px] px-[140px] rounded-[7px] py-[9px] text-[17px] mt-[30px] bg-gray-900 text-2xl text-amber-50'>
             Login
-        </Link>
+        </button>
         
         <div className="ml-[20px] mt-[20px] flex items-center gap-2">
           <h3 className="text-[16px] text-gray-700">

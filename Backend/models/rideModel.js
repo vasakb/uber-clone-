@@ -1,14 +1,14 @@
 const mongoose=require('mongoose');
 
 const rideSchema=new mongoose.Schema({
-    name:{
+    userid:{
         type:mongoose.Schema.Types.ObjectId,
-        ref:"User",
+        ref:"user",
         required:true
     },
     captain:{
         type:mongoose.Schema.Types.ObjectId,
-        ref:"Catpain",
+        ref:"captain",
     },
     pickuploc:{
         type:String,
@@ -21,10 +21,10 @@ const rideSchema=new mongoose.Schema({
     fare:{
         type:Number
     },
-    status:{
-        type:String,
-        enum:['pending','acepted','ongoing','cancelled'],
-        default:'pending'
+    status: {
+        type: String,
+        enum: ['pending', 'accepted', 'ongoing', 'completed', 'cancelled'],
+        default: 'pending'
     },
     duration:{
         type:Number,
@@ -36,10 +36,15 @@ const rideSchema=new mongoose.Schema({
         type:String
     },
     orderId:{
-        typr:String
+        type:String
     },
     signature:{
         type:String
+    },
+    otp:{
+        type:String,
+        select:false,
+        required:false
     }
 
 });

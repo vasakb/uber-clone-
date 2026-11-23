@@ -1,21 +1,18 @@
 const express = require('express');
 const rideModel = require("../models/rideModel");
 const mapsService = require('../services/mapsService');
+const crypto = require('crypto');
 
-// In-memory cache for fares so booking a ride doesn't re-calculate over the network
-const fareCache = new Map();
-const FARE_CACHE_TTL = 1000 * 60 * 10; // 10 minutes
+// Simple function for generating OTP
+function getOtp(num = 6) {
+    const otp = crypto.randomInt(Math.pow(10, num - 1), Math.pow(10, num)).toString();
+    return otp;
+}
 
 // Service function for calculating fare
 const calculateFare = async (origin, destination) => {
     if (!origin || !destination) {
         throw new Error("Origin and destination are required");
-    }
-
-    const cacheKey = `${origin.toLowerCase().trim()}:${destination.toLowerCase().trim()}`;
-    const cachedEntry = fareCache.get(cacheKey);
-    if (cachedEntry && (Date.now() - cachedEntry.timestamp < FARE_CACHE_TTL)) {
-        return cachedEntry.fares;
     }
 
     const { distance, duration } = await mapsService.getDistanceTime(origin, destination);
@@ -40,35 +37,86 @@ const calculateFare = async (origin, destination) => {
     console.log("Duration:", duration);
     console.log("Calculated fares:", fares);
 
-    // Save to cache
-    if (fareCache.size > 200) {
-        const oldestKey = fareCache.keys().next().value;
-        fareCache.delete(oldestKey);
-    }
-    fareCache.set(cacheKey, { fares, timestamp: Date.now() });
-
     return fares;
 };
 
 // Service function for creating a ride 
-async function create_userRide(name, pickuploc, droploc, vehicle_type) {
-    if (!name || !pickuploc || !droploc) {
+async function create_userRide(userid, pickuploc, droploc, vehicle_type, otp) {
+
+    if (!userid || !pickuploc || !droploc) {
         throw new Error("All three fields are required");
     }
 
     const fares = await calculateFare(pickuploc, droploc);
 
     const user_ride = await rideModel.create({
-        name: name,
+        userid: userid,
         pickuploc: pickuploc,
         droploc: droploc,
-        fare: fares[vehicle_type]
+        fare: fares[vehicle_type],
+        otp: otp
     });
 
     return user_ride;
 }
 
+async function rideStatusUpdation(rideID, captainID) {
+    if (!rideID) {
+        throw new Error("invalid ride ID");
+    }
+
+    const status_updated_ride = await rideModel.findByIdAndUpdate(
+        rideID,
+        {
+            status: 'accepted',
+            captain: captainID
+        },
+        { new: true }
+    ).populate('captain').populate('userid').select('+otp');
+
+    //capain who accepted the ride his ID should be stores inside the captain-field of ride-object
+
+    return status_updated_ride;
+}
+
+async function start_the_ride(rideId) {
+    if (!rideId) {
+        throw new Error("invalid ride ID");
+    }
+
+    const modified_ride = await rideModel.findByIdAndUpdate(
+        rideId,
+        {
+            status: 'ongoing'
+        },
+        { new: true }
+    ).populate('userid').populate('captain');
+
+    return modified_ride;
+
+
+}
+
+async function stop_ride(rideId){
+    
+    if(!rideId){
+        throw new Error("invalid ride ID");
+    }
+
+    const stopped_ride = await rideModel.findByIdAndUpdate(
+        rideId,
+        {status:'completed'},
+        {new:true}
+    ).populate('userid').populate('captain');
+
+    return stopped_ride;
+}
+
 module.exports = {
     create_userRide,
-    calculateFare
+    calculateFare,
+    rideStatusUpdation,
+    getOtp,
+    start_the_ride,
+    stop_ride
 };

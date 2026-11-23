@@ -1,4 +1,4 @@
-import React, { useRef, useState , useEffect} from 'react'
+import React, { useRef, useState , useEffect , useContext} from 'react'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import { faClock } from '@fortawesome/free-solid-svg-icons'
 import 'remixicon/fonts/remixicon.css'
@@ -6,11 +6,15 @@ import Locations from '../components/Locations'
 import VehiclePanel from '../components/vehiclepanel'
 import BookRide_pannel from '../components/BookRide'
 import DriverInfo from '../components/driver_info'
+import Ride_Started from '../components/Ride_Started'
+import ThankYou_Panel from '../components/Thank_You'
 import axios from 'axios';
-
+import { UserDataContext } from '../UserContext'
+import { SocketContext } from '../SocketContext'
 
 import gsap from 'gsap'
 import {useGSAP} from '@gsap/react'
+import { Navigate, useNavigate } from 'react-router-dom'
 
 const maps = () => {
   
@@ -18,22 +22,36 @@ const maps = () => {
   const [locationpanelOpen, setlocationpanelOpen] = useState(false);
   const [vehiclepanelopen, setvehiclepanelopen] = useState(false);
   const [BookRideOpen, setConfirmRideOpen] = useState(false);
+  const [ThankYou_Panel_open, setThankYou_Panel_open] = useState(false);
 
   const [pickuploc, setpickuploc] = useState("");
   const [pickup_loc_chosen, setpickup_loc_chosen] = useState(false);
   const [drop_loc_chosen, setdrop_loc_chosen] = useState(false);
   const [fare, setfare] = useState({})
+  const [vehicle_type, setvehicle_type] = useState("car");
+  
 
   const [droploc, setdroploc] = useState("");
   const [driverpannelOpen, setdriverpannelOpen] = useState(false);
+  const [ride_started_open, setride_started_open] = useState(false);
   const [suggestions, setSuggestions] = useState([]);
   const [errorMessage, setErrorMessage] = useState("");
   
-
   const loc_panelRef=useRef(null);
   const vehic_panelRef=useRef(null);
   const confirmRide_pannel=useRef(null);
   const driver_info_pannel=useRef(null);
+  const ride_started_pannel=useRef(null);
+  const thankyou_pannel=useRef(null);
+
+  const { User, setUser } = useContext(UserDataContext);
+  const { socket } = useContext(SocketContext);
+
+  useEffect(() => {
+    if (socket && User?._id) {
+      socket.emit('join', { userId: User._id, userType: 'user' });
+    }
+  }, [socket, User]);
 
   //use effect for getting the suggestions from the backend 
   useEffect(() => {
@@ -44,6 +62,8 @@ const maps = () => {
     setSuggestions([]);
     return;
   }
+
+  let isCurrent = true;
 
   const timer = setTimeout(async () => {
     try {
@@ -68,14 +88,19 @@ const maps = () => {
 
       console.log(response.data);
 
-      setSuggestions(response.data);
+      if (isCurrent && response.data && response.data.length > 0) {
+        setSuggestions(response.data);
+      }
 
     } catch (error) {
       console.log(error);
     }
   }, 400);
 
-  return () => clearTimeout(timer);
+  return () => {
+    isCurrent = false;
+    clearTimeout(timer);
+  };
 
 }, [pickuploc, droploc, ActiveInput]);
 
@@ -115,6 +140,41 @@ const maps = () => {
       console.log("Error fetching fare:", error);
     }
   };
+
+
+  const [status_updated_ride, setStatus_updated_ride] = useState(null);
+
+  socket.on('ride-confirmed',(data)=>{
+    console.log("status_updated_ride :",data);
+
+    setStatus_updated_ride(data);
+
+    setConfirmRideOpen(false);
+    setdriverpannelOpen(true);
+  })
+  //status_updated_ride has to be sent to driver_info pannel
+
+  const [modified_ride, setmodified_ride] = useState(null);
+  
+  socket.on('start-ride', (data) => {
+    setdriverpannelOpen(false);
+    setride_started_open(true);
+    if (data) {
+      setmodified_ride(data);
+    }
+    console.log("dear user your ride has started !!", data);
+  })
+  //modified_ride should be sent to Ride_Started.jsx
+
+
+  const navigate = useNavigate();
+
+  socket.on('stop-ride', (data) => {
+    // ride completed: close ride_started panel and open thank you panel
+    console.log("stopped_ride : ", data);
+    setride_started_open(false);
+    setThankYou_Panel_open(true);
+  })
 
 
   //animation for locations pannel
@@ -164,7 +224,7 @@ const maps = () => {
     }
   },[vehiclepanelopen])
 
-  //for confirm ride pannel
+  //for book ride pannel
   useGSAP(()=>{
     
     if(BookRideOpen){
@@ -202,6 +262,11 @@ const maps = () => {
   useGSAP(()=>{
     if(driverpannelOpen){
 
+      // Hide the previous confirm ride panel immediately so it is never visible
+      gsap.set(confirmRide_pannel.current,{
+        display:"none"
+      })
+
       //remove the hidden property and make the driver pannel visible
       gsap.set(driver_info_pannel.current,{
         display:"block"
@@ -228,6 +293,65 @@ const maps = () => {
       })
     }
   },[driverpannelOpen])
+
+  //for ride started pannel
+  useGSAP(() => {
+    if (ride_started_open) {
+      gsap.set(driver_info_pannel.current, {
+        display: "none"
+      })
+      gsap.set(ride_started_pannel.current, {
+        display: "block"
+      })
+      gsap.to(ride_started_pannel.current, {
+        transform: "translateY(0)",
+        duration: 0.9,
+        ease: 'power2.inOut',
+      })
+    } else {
+      gsap.to(ride_started_pannel.current, {
+        transform: 'translateY(100%)',
+        duration: 0.9,
+        ease: 'power2.inOut',
+        onComplete: () => {
+          gsap.set(ride_started_pannel.current, {
+            display: "none"
+          })
+        }
+      })
+    }
+  }, [ride_started_open])
+
+  //for thank you pannel
+  useGSAP(() => {
+    if (ThankYou_Panel_open) {
+      gsap.set(ride_started_pannel.current, {
+        display: "none"
+      })
+      gsap.set(driver_info_pannel.current, {
+        display: "none"
+      })
+      gsap.set(thankyou_pannel.current, {
+        display: "block"
+      })
+      gsap.to(thankyou_pannel.current, {
+        transform: "translateY(0)",
+        duration: 0.8,
+        ease: 'power2.inOut',
+      })
+    } else {
+      gsap.to(thankyou_pannel.current, {
+        transform: 'translateY(100%)',
+        duration: 0.6,
+        ease: 'power2.inOut',
+        onComplete: () => {
+          gsap.set(thankyou_pannel.current, {
+            display: "none"
+          })
+        }
+      })
+    }
+  }, [ThankYou_Panel_open])
 
   return (
     <div id='parent' className='relative h-screen w-screen flex justify-end ' >
@@ -333,25 +457,40 @@ const maps = () => {
         </div>
       </div>
 
-      <div ref={vehic_panelRef} className='w-full absolute top-[37vh] translate-y-full hidden h-fit {border-2 border-orange-500}'>
+      <div ref={vehic_panelRef} className='w-full absolute top-[40vh] translate-y-full hidden h-fit {border-2 border-orange-500}'>
           <VehiclePanel 
             fare={fare}
+            setvehicle_type={setvehicle_type}
             setvehiclepanelopen={setvehiclepanelopen} 
             setConfirmRideOpen={setConfirmRideOpen}
           />
       </div>
 
-      <div ref={confirmRide_pannel} className='absolute top-[12vh] translate-y-full hidden w-full h-fit {border-2 border-indigo-800}'>
+      <div ref={confirmRide_pannel} className='absolute top-[24vh] translate-y-full hidden w-full h-fit {border-2 border-indigo-800}'>
           <BookRide_pannel 
             pickuploc={pickuploc} 
             droploc={droploc} 
+            fare={fare}
+            vehicle_type={vehicle_type}
             setConfirmRideOpen={setConfirmRideOpen} 
             setdriverpannelOpen={setdriverpannelOpen}
           />
       </div>
 
-      <div ref={driver_info_pannel} className='absolute top-[17vh] translate-y-full hidden w-full h-fit {border-2 border-orange-600}'>
-        <DriverInfo setdriverpannelOpen={setdriverpannelOpen}/>
+      <div ref={driver_info_pannel} className='absolute top-[30vh] z-30 translate-y-full hidden w-full h-fit'>
+        <DriverInfo setdriverpannelOpen={setdriverpannelOpen} status_updated_ride={status_updated_ride} />
+      </div>
+
+      <div ref={ride_started_pannel} className='absolute top-[30vh] z-30 translate-y-full hidden w-full h-fit'>
+        <Ride_Started 
+          modified_ride={modified_ride} 
+          status_updated_ride={status_updated_ride} 
+          setride_started_open={setride_started_open}
+        />
+      </div>
+
+      <div ref={thankyou_pannel} className='absolute top-[20vh] z-40 translate-y-full hidden w-full h-fit'>
+        <ThankYou_Panel setThankYou_Panel_open={setThankYou_Panel_open} />
       </div>
 
     </div>

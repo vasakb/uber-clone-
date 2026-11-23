@@ -1,12 +1,12 @@
 
-import React, { useState } from 'react'
+import React, { useState, useContext } from 'react'
 import { Link , useNavigate} from 'react-router-dom'
 import axios from 'axios'
+import { CaptainDataContext } from '../CaptainContext'
 
   const CaptainLogin =  () => {
 
-  const [Captain, setCaptain] = useState("");
-  const [CaptainData, setCaptainData] = useState([]);
+  const { Captain, setCaptain } = useContext(CaptainDataContext);
   const [email, setemail] = useState("");
   const [password, setpassword] = useState("");
   const [error_msg, seterror_msg] = useState("");
@@ -16,26 +16,26 @@ import axios from 'axios'
   async function SubmitHandler(e){
     e.preventDefault();//prevent page reload 
     
-    const Captain={
+    const captainData={
       email:email,
       password:password
     }
 
     try{
 
-      const response = await axios.post(`${import.meta.env.VITE_BASE_URL}/captain/logincaptain`,Captain)
+      const response = await axios.post(`${import.meta.env.VITE_BASE_URL}/captain/logincaptain`, captainData)
 
       console.log(response.data);
 
       if(response.status===200){
-        setCaptain(response.data);
+        setCaptain(response.data.captain);
         localStorage.setItem("token",response.data.token);
         navigate("/captain_home");
       }
     }
     catch(err){
       console.log(err);
-      seterror_msg(err.response.data);
+      seterror_msg(typeof err.response?.data === 'string' ? err.response.data : (err.response?.data?.message || "Invalid credentials"));
     }
 
     setemail("");
@@ -101,14 +101,18 @@ import axios from 'axios'
             className="w-full rounded-lg border border-gray-300 px-4 py-3.5 text-base text-gray-900 outline-none focus:border-yellow-500 focus:ring-1 focus:ring-yellow-500"
           />
 
+          {error_msg && (
+            <p className="text-red-500 text-sm mt-3 text-center">{error_msg}</p>
+          )}
+
           {/* Login Button */}
 
-          <Link
-            to="/captain_home"
+          <button
+            type="submit"
             className=" block w-full text-center bg-black text-white font-semibold rounded-lg py-3.5 mt-7 hover:bg-gray-800 transition-colors"
           >
             Log in
-          </Link>
+          </button>
 
           {/* Signup Link */}
           <div className="border-t border-gray-200 mt-6 pt-5 text-center">

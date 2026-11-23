@@ -48,12 +48,15 @@ const CaptainSignup = () => {
       //console.log(response.data);
       if(response.status===201){
         setCaptain(response.data.captain);
+        if (response.data.token) {
+          localStorage.setItem("token", response.data.token);
+        }
         navigate("/captain_home");
       }
     }
     catch(err){
       console.log(err);
-      seterror_msg(err.response.data);
+      seterror_msg(typeof err.response?.data === 'string' ? err.response.data : (err.response?.data?.message || "Registration failed"));
     }
     
     setfirstname("");

@@ -1,5 +1,6 @@
 const captainModel=require('../models/captain-model');
 const expressValidator=require('express-validator');
+const mapsService=require('../services/mapsService');
 
 const createCaptain = async function(req,res,next){
     
@@ -40,29 +41,33 @@ const createCaptain = async function(req,res,next){
         return res.status(409).send("captain already exists");
     }
 
-    // creating the captain
-    const hashed_password= await captainModel.hashPassword(req.body.password);
+    try {
+        // creating the captain
+        const hashed_password= await captainModel.hashPassword(req.body.password);
 
-    const captain=await captainModel.create({
-        fullname:{
-            firstname:req.body.fullname.firstname,
-            lastname:req.body.fullname.lastname
-        },
-        email:req.body.email,
-        password:hashed_password,
-        phonenum:req.body.phonenum,
-        vehicle_color:req.body.vehicle_color,
-        plate_num:req.body.plate_num,
-        vehicle_capacity:req.body.vehicle_capacity,
-        vehicleType:req.body.vehicleType,
-        location:req.body.location
-    });
+        const captain=await captainModel.create({
+            fullname:{
+                firstname:req.body.fullname.firstname,
+                lastname:req.body.fullname.lastname
+            },
+            email:req.body.email,
+            password:hashed_password,
+            phonenum:req.body.phonenum,
+            vehicle_color:req.body.vehicle_color,
+            plate_num:req.body.plate_num,
+            vehicle_capacity:req.body.vehicle_capacity,
+            vehicleType:req.body.vehicleType,
+            location:req.body.location
+        });
 
-    //generate a token --> store it inside a cookie and send it to the client 
-    const token = await captain.generateToken;
-    res.cookie("token",token);
+        //generate a token --> store it inside a cookie and send it to the client 
+        const token = captain.generateToken();
+        res.cookie("token",token);
 
-    return res.status(201).send({message:"captain created sucessfully!!!",});
+        return res.status(201).json({message:"captain created sucessfully!!!", captain: captain, token: token});
+    } catch (err) {
+        return res.status(500).json({ message: err.message });
+    }
 }
 
 const captainLogin= async function(req,res,next){
@@ -112,5 +117,31 @@ const captainLogin= async function(req,res,next){
     return res.status(200).json({message:"Captain can login !!",captain:captain,token:token})
 }
 
+const getNearbyCaptains = async function(req, res, next) {
+    try {
+        const { pickuploc } = req.body;
 
-module.exports={createCaptain,captainLogin};
+        if (!pickuploc) {
+            return res.status(400).json({ message: "pickuploc is required" });
+        }
+
+        let ltd, lng;
+        if (typeof pickuploc === 'object') {
+            ltd = pickuploc.latitude || pickuploc.ltd || pickuploc.lat;
+            lng = pickuploc.longitude || pickuploc.lng || pickuploc.lon;
+        } else {
+            const coordinates = await mapsService.getAddressCoordinates(pickuploc);
+            ltd = coordinates.latitude;
+            lng = coordinates.longitude;
+        }
+
+        const captains = await mapsService.getCaptainsInRadius(ltd, lng);
+
+        return res.status(200).json(captains);
+    } catch (err) {
+        console.log("Error in getNearbyCaptains:", err.message);
+        return res.status(500).json({ message: err.message });
+    }
+};
+
+module.exports={createCaptain,captainLogin,getNearbyCaptains};

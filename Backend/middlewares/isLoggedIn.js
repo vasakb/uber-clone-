@@ -32,8 +32,13 @@ const isLoggedIn = async function(req, res, next) {
             });
         }
 
-        // Verify the token
+        // Verify the token and get the data stored inside the token 
         const data = jwt.verify(token, process.env.JWT_SECRET);
+
+        /* data ={
+            email:"----",
+            _id:"cfsgvhj5678vghbj...",
+        } */
 
         // Store decoded user information
         req.user_info = data;

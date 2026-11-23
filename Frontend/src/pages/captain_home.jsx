@@ -1,76 +1,154 @@
-import React, { useRef, useState } from 'react'
+import React, { useRef, useState, useContext, useEffect } from 'react'
+import axios from 'axios'
 import Ride_popup from '../components/Ridepopup'
 import Ride_Details from '../components/Ride_Details';
+import Captain_Confirmed from '../components/Captain_Confirmed';
 import cap_logo from '../assets/cap_logo.png'
 import gsap from 'gsap'
 import { useGSAP } from '@gsap/react';
+import { CaptainDataContext } from '../CaptainContext';
+import { SocketContext } from '../SocketContext';
 
 const CaptainHome = () => {
 
   const [ride_popup_open, setride_popup_open] = useState(false);
   const [ride_details_open, setride_details_open] = useState(false);
+  const [captain_confirmed_open, setcaptain_confirmed_open] = useState(false);
 
-  const ridepopup=useRef(null);
-  const ridedetails_pannel=useRef(null);
+  const ridepopup = useRef(null);
+  const ridedetails_pannel = useRef(null);
+  const captain_confirmed_pannel = useRef(null);
+
+  const { socket } = useContext(SocketContext);
+  const { Captain, setCaptain } = useContext(CaptainDataContext);
+
+  const [ride_info, setride_info] = useState({});
+
+  useEffect(() => {
+    if (!socket || !Captain?._id) return;
+
+    //captain should get a socketId :-
+
+    socket.emit('join', { userId: Captain._id, userType: 'captain' });
+
+
+    // Function to update captain's current location
+    const updateLocation = () => {
+      if (navigator.geolocation) {
+        navigator.geolocation.getCurrentPosition(
+          (position) => {
+            socket.emit('update-location-captain', {
+              userId: Captain._id,
+              location: {
+                ltd: position.coords.latitude,
+                lng: position.coords.longitude
+              }
+            });
+          },
+          (err) => {
+            console.log("GPS Location notice (using default location):", err.message);
+          }
+        );
+      }
+    };
+
+    socket.on('new-ride',async(data)=>{
+      console.log(data);
+      setride_info(data);
+      setride_popup_open(true);
+    })
+
+    // Update location every 10 seconds (10000 ms)
+    const locationInterval = setInterval(updateLocation, 10000);
+    updateLocation(); // Call once immediately
+
+    return () => clearInterval(locationInterval);
+  }, [socket, Captain]);
+
 
   /* animation for ride popup */
-  useGSAP(()=>{
-    if(ride_popup_open){
-        gsap.set(ridepopup.current,{
-            display:"block"
-        })
-        gsap.to(ridepopup.current,{
-            transform:"translateY(0)",
-            duration:0.6,
-            ease:"power2.inOut"
-        })
+  useGSAP(() => {
+    if (ride_popup_open) {
+      gsap.set(ridepopup.current, {
+        display: "block"
+      })
+      gsap.to(ridepopup.current, {
+        transform: "translateY(0)",
+        duration: 0.6,
+        ease: "power2.inOut"
+      })
     }
-    else{
-        gsap.to(ridepopup.current,{
-            transform:"translateY(100%)",
-            duration:0.6,
-            ease:"power2.inOut",
+    else {
+      gsap.to(ridepopup.current, {
+        transform: "translateY(100%)",
+        duration: 0.6,
+        ease: "power2.inOut",
 
-            onComplete:()=>{
-                gsap.to(ridepopup.current,{
-                    display:"none"
-                })
-            }
-        })
+        onComplete: () => {
+          gsap.to(ridepopup.current, {
+            display: "none"
+          })
+        }
+      })
     }
-  },[ride_popup_open])
+  }, [ride_popup_open])
 
   /* ride details pannel animation */
-  useGSAP(()=>{
+  useGSAP(() => {
 
-    if(ride_details_open){
+    if (ride_details_open) {
 
-      gsap.set(ridedetails_pannel.current,{
-        display:"block"
+      gsap.set(ridedetails_pannel.current, {
+        display: "block"
       })
-      gsap.to(ridedetails_pannel.current,{
-        transform:"translateY(0)",
-        duration:0.6,
-        ease:"power2.inOut"
+      gsap.to(ridedetails_pannel.current, {
+        transform: "translateY(0)",
+        duration: 0.6,
+        ease: "power2.inOut"
       })
 
     }
-    else{
-      gsap.to(ridedetails_pannel.current,{
+    else {
+      gsap.to(ridedetails_pannel.current, {
 
-        transform:"translateY(100%)",
-        duration:0.6,
-        ease:"power2.inOut",
+        transform: "translateY(100%)",
+        duration: 0.6,
+        ease: "power2.inOut",
 
-        onComplete:()=>{
-          gsap.to(ridedetails_pannel.current,{
-            display:"none"
+        onComplete: () => {
+          gsap.to(ridedetails_pannel.current, {
+            display: "none"
           })
         }
 
       })
     }
-  },[ride_details_open])
+  }, [ride_details_open])
+
+  /* captain confirmed pannel animation */
+  useGSAP(() => {
+    if (captain_confirmed_open) {
+      gsap.set(captain_confirmed_pannel.current, {
+        display: "block"
+      })
+      gsap.to(captain_confirmed_pannel.current, {
+        transform: "translateY(0)",
+        duration: 0.6,
+        ease: "power2.inOut"
+      })
+    } else {
+      gsap.to(captain_confirmed_pannel.current, {
+        transform: "translateY(100%)",
+        duration: 0.6,
+        ease: "power2.inOut",
+        onComplete: () => {
+          gsap.set(captain_confirmed_pannel.current, {
+            display: "none"
+          })
+        }
+      })
+    }
+  }, [captain_confirmed_open])
 
   return (
     <div className='relative h-screen w-full bg-white'>
@@ -101,7 +179,7 @@ const CaptainHome = () => {
 
             <div>
               <h2 className='text-lg font-bold text-gray-800'>
-                Captain name
+                {Captain?.fullname?.firstname ? `${Captain.fullname.firstname} ${Captain.fullname.lastname || ''}` : 'Captain'}
               </h2>
               <p className='text-xs text-gray-400'>Basic level</p>
             </div>
@@ -139,28 +217,40 @@ const CaptainHome = () => {
 
         {/* Go Online Button */}
         <button
-            onClick={()=>{
-                setride_popup_open(true);
-            }}
-            className='mt-4 w-full block text-center rounded-xl bg-green-600 py-3 font-semibold text-white'>
+  
+          className='mt-4 w-full block text-center rounded-xl bg-green-600 py-3 font-semibold text-white'>
           Go Online
         </button>
 
       </div>
 
       {/* ride pop up */}
-      <div ref={ridepopup} className='absolute h-fit w-full {border-2 border-red-700} top-[190px] translate-y-full hidden'>
-        <Ride_popup 
+      <div ref={ridepopup} className='absolute h-fit w-full {border-2 border-red-700} top-[240px] translate-y-full hidden'>
+        <Ride_popup
           setride_popup_open={setride_popup_open}
           setride_details_open={setride_details_open}
+          ride_info={ride_info}
+          setride_info={setride_info}
         />
       </div>
 
       {/* ride details pannel */}
-      <div ref={ridedetails_pannel} className='absolute h-fit w-full {border-2 border-pink-700} top-[60px] translate-y-full hidden'>
+      <div ref={ridedetails_pannel} className='absolute h-fit w-full {border-2 border-pink-700} top-[140px] translate-y-full hidden'>
 
-        <Ride_Details setride_details_open={setride_details_open}/>
-      
+        <Ride_Details 
+          setride_details_open={setride_details_open}
+          setcaptain_confirmed_open={setcaptain_confirmed_open}
+          ride_info={ride_info}
+        />
+
+      </div>
+
+      {/* captain confirmed pannel */}
+      <div ref={captain_confirmed_pannel} className='absolute h-fit w-full top-[200px] translate-y-full hidden z-40'>
+        <Captain_Confirmed 
+          ride_info={ride_info}
+          setcaptain_confirmed_open={setcaptain_confirmed_open}
+        />
       </div>
 
     </div>

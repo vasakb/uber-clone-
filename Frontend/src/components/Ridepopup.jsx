@@ -1,11 +1,48 @@
-import React from 'react'
+import React, { useContext } from 'react'
+import axios from 'axios'
+import { CaptainDataContext } from '../CaptainContext'
 
 const Ride_popup = (props) => {
+
+  const {Captain , setCaptain} = useContext(CaptainDataContext);
   
   /* props={
     setride_popup_open=false
     setride_details_open=false
+    ride_info:{
+      userid:"---",
+      pickloc:"---",
+      droploc:"----",
+      fare:"---"
+    },
+    setride_info:{}
   } */
+
+  const update_ride_status = async () => {
+    try {
+      const response = await axios.post(
+        `${import.meta.env.VITE_BASE_URL}/rides/update_status`,
+        {
+          rideId: props.ride_info?._id,
+          captainId:Captain._id
+        },
+        {
+          headers: {
+            Authorization: `Bearer ${localStorage.getItem('token')}`
+          }
+        }
+      );
+
+      console.log("Ride status updated:", response.data);
+
+      props.setride_info(response.data); //basically setride_info( status_updated_ride  )
+      
+      return response.data;
+    
+    } catch (err) {
+      console.log("Error updating ride status:", err.message);
+    }
+  };
   
   return (
     <div className='bottom-0 left-0 z-50 w-full rounded-t-3xl {border-2 border-blue-700} bg-white px-5 py-5 shadow-2xl'>
@@ -25,26 +62,35 @@ const Ride_popup = (props) => {
       </div>
 
       {/* Vehicle Image and Details */}
-      <div className='mt-4 flex items-center gap-5'>
+      <div className='mt-4 flex items-center justify-between rounded-xl bg-gray-50 p-3'>
 
         <div>
-          <h2 className='text-lg font-bold text-gray-800'>
-            UberGo
+          <h2 className='text-lg font-bold text-gray-800 capitalize'>
+            {props.ride_info?.vehicle_type || 'UberGo'}
           </h2>
 
-          <p className='text-sm text-gray-500'>
-            Affordable, comfortable rides
+          <p className='text-xs text-gray-500'>
+            {props.ride_info?.vehicle_type === 'motorcycle' ? 'Affordable, motorcycle ride' : props.ride_info?.vehicle_type === 'auto' ? 'Affordable, auto ride' : 'Affordable, comfortable rides'}
           </p>
 
-          <p className='mt-1 text-xs text-gray-400'>
-            4 Seats
+          <p className='mt-1 text-xs font-semibold text-gray-600'>
+            {props.ride_info?.vehicle_type === 'motorcycle' ? '1 Seat' : props.ride_info?.vehicle_type === 'auto' ? '3 Seats' : '4 Seats'}
           </p>
         </div>
+
+        {props.ride_info?.userid?.fullname?.firstname && (
+          <div className='text-right'>
+            <h4 className='text-sm font-bold text-gray-800 capitalize'>
+              {props.ride_info.userid.fullname.firstname} {props.ride_info.userid.fullname.lastname || ''}
+            </h4>
+            <p className='text-xs text-gray-500'>Passenger</p>
+          </div>
+        )}
 
       </div>
 
       {/* Pickup Location */}
-      <div className='mt-5 flex items-center gap-4 border-b border-gray-200 py-3'>
+      <div className='mt-4 flex items-center gap-4 border-b border-gray-200 py-3'>
         <i className='ri-map-pin-user-fill text-xl text-green-600'></i>
 
         <div>
@@ -53,7 +99,7 @@ const Ride_popup = (props) => {
           </h4>
 
           <p className='text-sm text-gray-500'>
-            loc---
+            {props.ride_info?.pickuploc || "Pickup location address goes here"}
           </p>
         </div>
       </div>
@@ -68,7 +114,7 @@ const Ride_popup = (props) => {
           </h4>
 
           <p className='text-sm text-gray-500'>
-            loc---
+            {props.ride_info?.droploc || "Drop location address goes here"}
           </p>
         </div>
       </div>
@@ -95,7 +141,7 @@ const Ride_popup = (props) => {
         </h3>
 
         <h2 className='text-xl font-bold text-gray-900'>
-          ₹193.20
+          ₹{props.ride_info?.fare || 0}
         </h2>
       </div>
 
@@ -106,10 +152,10 @@ const Ride_popup = (props) => {
           //ride-popup should go down and ride_details pannel should come up
           props.setride_popup_open(false);
           props.setride_details_open(true);
-
+          update_ride_status()
         }}
         className='mt-5 w-full rounded-xl bg-green-600 py-3.5 text-base font-semibold text-white'>
-        View More
+        Accept
       </button>
 
     </div>

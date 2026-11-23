@@ -1,10 +1,10 @@
 const express=require('express');
 const router=express.Router();
 const expressValidator=require('express-validator');
-const {createCaptain,captainLogin}=require('../controllers/captainController');
+const {createCaptain,captainLogin,getNearbyCaptains}=require('../controllers/captainController');
 const isLoggedIn=require('../middlewares/isLoggedIn.js');
 const captainModel = require('../models/captain-model.js');
-
+const mapsService = require('../services/mapsService.js');
 
 router.post("/createcaptain", [
     // First name
