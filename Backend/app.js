@@ -20,8 +20,9 @@ const allowedOrigins = [
     "http://127.0.0.1:3000"
 ];
 
-if (process.env.FRONTEND_URL) {
-    const customOrigins = process.env.FRONTEND_URL
+const configuredClientUrl = process.env.CLIENT_URL || process.env.FRONTEND_URL;
+if (configuredClientUrl) {
+    const customOrigins = configuredClientUrl
         .split(',')
         .map(url => url.trim().replace(/\/$/, ''))
         .filter(Boolean);
