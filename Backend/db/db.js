@@ -39,12 +39,22 @@ function connectTodb() {
         return Promise.reject(new Error('Invalid MongoDB connection string scheme. Expected string to start with "mongodb://" or "mongodb+srv://"'));
     }
 
-    return mongoose.connect(mongoUri)
+    const isProduction = process.env.NODE_ENV === 'production';
+    const isAtlas = mongoUri.includes('mongodb+srv') || mongoUri.includes('.mongodb.net');
+    const connectOptions = isAtlas && !isProduction ? { serverSelectionTimeoutMS: 5000 } : {};
+
+    return mongoose.connect(mongoUri, connectOptions)
         .then(() => {
-            const isAtlas = mongoUri.includes('mongodb+srv') || mongoUri.includes('.mongodb.net');
             console.log(`Connected to MongoDB ${isAtlas ? 'Atlas ' : ''}successfully!`);
         })
         .catch((err) => {
+            const fallbackLocal = sanitizeMongoUri(process.env.DB_CONNECT);
+            if (!isProduction && fallbackLocal && fallbackLocal !== mongoUri) {
+                console.warn("Primary MongoDB connection failed. Falling back to local MongoDB:", fallbackLocal);
+                return mongoose.connect(fallbackLocal).then(() => {
+                    console.log("Connected to local MongoDB fallback successfully!");
+                });
+            }
             console.error("MongoDB connection error:", err.message || err);
             throw err;
         });
