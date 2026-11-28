@@ -46,7 +46,15 @@ module.exports.createRide = async (req, res) => {
         //generating otp 
         const otp = rideService.getOtp();
 
-        const ride = await rideService.create_userRide(userid, pickuploc, droploc, vehicle_type , otp);
+        const ride = await rideService.create_userRide(
+            userid, 
+            pickuploc, 
+            droploc, 
+            vehicle_type, 
+            otp,
+            req.body.pickupCoords,
+            req.body.dropCoords
+        );
         /* ride={
             userid:"----",
             pickuploc:"----",
@@ -184,8 +192,7 @@ module.exports.start_ride = async (req,res,next)=>{
     //now the user should also know that the rie has started and the status = "ongoing"
 
     //therefore modified_ride should be sent as a notification message to the users SocketId
-    
-    sendMessageToSocketId(modified_ride.userid.socketID , {event : "start-ride" , data : modified_ride});
+    sendMessageToSocketId(modified_ride.userid.socketID, { event: "start-ride", data: modified_ride });
 
     return res.status(200).json(modified_ride);
     

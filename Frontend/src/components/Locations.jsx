@@ -58,12 +58,22 @@ const Locations = (props) => {
                 props.setpickuploc(address);
                 props.setpickup_loc_chosen(true);
                 props.setlocationpanelOpen(true);
+                const lat = elem.geometry?.coordinates?.[1] ?? elem.properties?.lat;
+                const lng = elem.geometry?.coordinates?.[0] ?? elem.properties?.lon;
+                if (lat && lng && props.setpickupCoords) {
+                  props.setpickupCoords({ lat: parseFloat(lat), lng: parseFloat(lng) });
+                }
               }
 
               if (props.ActiveInput === "drop") {
                 props.setdroploc(address);
                 props.setdrop_loc_chosen(true);
                 props.setlocationpanelOpen(true);
+                const lat = elem.geometry?.coordinates?.[1] ?? elem.properties?.lat;
+                const lng = elem.geometry?.coordinates?.[0] ?? elem.properties?.lon;
+                if (lat && lng && props.setdropCoords) {
+                  props.setdropCoords({ lat: parseFloat(lat), lng: parseFloat(lng) });
+                }
               }
               
             }}

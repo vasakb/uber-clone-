@@ -1,10 +1,20 @@
 import React, { useContext } from 'react'
 import axios from 'axios'
 import { CaptainDataContext } from '../CaptainContext'
+import uber_car from '../assets/uber_car.png'
+import uber_moto from '../assets/uber_moto.jpg'
+import uber_auto from '../assets/uber_auto.jpg'
 
 const Ride_popup = (props) => {
 
   const {Captain , setCaptain} = useContext(CaptainDataContext);
+  
+  const vehicleType = props.ride_info?.vehicle_type || 'car';
+  const vehicleImage = vehicleType === 'motorcycle'
+    ? uber_moto
+    : vehicleType === 'auto'
+    ? uber_auto
+    : uber_car;
   
   /* props={
     setride_popup_open=false
@@ -64,18 +74,25 @@ const Ride_popup = (props) => {
       {/* Vehicle Image and Details */}
       <div className='mt-4 flex items-center justify-between rounded-xl bg-gray-50 p-3'>
 
-        <div>
-          <h2 className='text-lg font-bold text-gray-800 capitalize'>
-            {props.ride_info?.vehicle_type || 'UberGo'}
-          </h2>
+        <div className='flex items-center gap-3'>
+          <img 
+            src={vehicleImage} 
+            alt="Vehicle" 
+            className='h-12 w-16 object-contain rounded'
+          />
+          <div>
+            <h2 className='text-base font-bold text-gray-800 capitalize'>
+              {vehicleType === 'motorcycle' ? 'Moto' : vehicleType === 'auto' ? 'UberAuto' : 'UberGo'}
+            </h2>
 
-          <p className='text-xs text-gray-500'>
-            {props.ride_info?.vehicle_type === 'motorcycle' ? 'Affordable, motorcycle ride' : props.ride_info?.vehicle_type === 'auto' ? 'Affordable, auto ride' : 'Affordable, comfortable rides'}
-          </p>
+            <p className='text-xs text-gray-500'>
+              {vehicleType === 'motorcycle' ? 'Affordable, motorcycle ride' : vehicleType === 'auto' ? 'Affordable, auto ride' : 'Affordable, comfortable rides'}
+            </p>
 
-          <p className='mt-1 text-xs font-semibold text-gray-600'>
-            {props.ride_info?.vehicle_type === 'motorcycle' ? '1 Seat' : props.ride_info?.vehicle_type === 'auto' ? '3 Seats' : '4 Seats'}
-          </p>
+            <p className='mt-1 text-xs font-semibold text-gray-600'>
+              {vehicleType === 'motorcycle' ? '1 Seat' : vehicleType === 'auto' ? '3 Seats' : '4 Seats'}
+            </p>
+          </div>
         </div>
 
         {props.ride_info?.userid?.fullname?.firstname && (

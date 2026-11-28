@@ -1,5 +1,8 @@
 import React from 'react'
 import 'remixicon/fonts/remixicon.css'
+import uber_car from '../assets/uber_car.png'
+import uber_moto from '../assets/uber_moto.jpg'
+import uber_auto from '../assets/uber_auto.jpg'
 
 const Ride_Started = (props) => {
   const captain = props.modified_ride?.captain;
@@ -68,13 +71,13 @@ const Ride_Started = (props) => {
           <img 
             src={
               captain?.vehicleType === 'motorcycle'
-                ? "https://www.uber-assets.com/image/upload/f_auto,q_auto:eco,c_fill,h_368,w_552/v1649231091/assets/2c/7fa194-c954-49b2-9c6d-a3b8601370f5/original/Uber_Moto_orange_312x208_pixels_Mobile.png"
+                ? uber_moto
                 : captain?.vehicleType === 'auto'
-                ? "https://www.uber-assets.com/image/upload/f_auto,q_auto:eco,c_fill,h_368,w_552/v1648431773/assets/1d/db8c56-0204-4ce4-81ce-56a11a07fe98/original/Uber_Auto_558x372_pixels_Desktop.png"
-                : "https://www.uber-assets.com/image/upload/f_auto,q_auto:eco,c_fill,h_368,w_552/v1548646935/assets/64/93c255-87c8-4e2e-9429-cf709bf1b838/original/UberX.png"
+                ? uber_auto
+                : uber_car
             }
             alt="Vehicle"
-            className="h-9 w-16 object-contain mb-1"
+            className="h-9 w-16 object-contain mb-1 rounded"
           />
           <h4 className='text-sm font-bold text-gray-900 uppercase tracking-wider'>
             {plateNum}

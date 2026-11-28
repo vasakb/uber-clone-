@@ -1,5 +1,8 @@
 
 import React from "react";
+import uber_car from '../assets/uber_car.png';
+import uber_moto from '../assets/uber_moto.jpg';
+import uber_auto from '../assets/uber_auto.jpg';
 
 function VehiclePanel(props) {
     
@@ -21,7 +24,7 @@ function VehiclePanel(props) {
       time: "2 mins away",
       description: "Affordable, compact rides",
       price: props.fare?.car,
-      image: "https://www.uber-assets.com/image/upload/f_auto,q_auto:eco,c_fill,h_368,w_552/v1548646935/assets/64/93c255-87c8-4e2e-9429-cf709bf1b838/original/UberX.png"
+      image: uber_car
     },
     {
       name: "Moto",
@@ -30,7 +33,7 @@ function VehiclePanel(props) {
       time: "3 mins away",
       description: "Affordable motorcycle rides",
       price: props.fare?.motorcycle,
-      image: "https://www.uber-assets.com/image/upload/f_auto,q_auto:eco,c_fill,h_368,w_552/v1649231091/assets/2c/7fa194-c954-49b2-9c6d-a3b8601370f5/original/Uber_Moto_orange_312x208_pixels_Mobile.png"
+      image: uber_moto
     },
     {
       name: "UberAuto",
@@ -39,7 +42,7 @@ function VehiclePanel(props) {
       time: "3 mins away",
       description: "Affordable Auto rides",
       price: props.fare?.auto,
-      image: "https://www.uber-assets.com/image/upload/f_auto,q_auto:eco,c_fill,h_368,w_552/v1648431773/assets/1d/db8c56-0204-4ce4-81ce-56a11a07fe98/original/Uber_Auto_558x372_pixels_Desktop.png"
+      image: uber_auto
     },
   ];
 

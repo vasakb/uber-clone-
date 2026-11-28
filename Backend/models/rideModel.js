@@ -18,6 +18,19 @@ const rideSchema=new mongoose.Schema({
         type:String,
         required:true
     },
+    pickupCoords:{
+        lat: Number,
+        lng: Number
+    },
+    dropCoords:{
+        lat: Number,
+        lng: Number
+    },
+    vehicle_type:{
+        type:String,
+        enum:['car','motorcycle','auto'],
+        default:'car'
+    },
     fare:{
         type:Number
     },

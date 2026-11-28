@@ -41,21 +41,58 @@ const calculateFare = async (origin, destination) => {
 };
 
 // Service function for creating a ride 
-async function create_userRide(userid, pickuploc, droploc, vehicle_type, otp) {
+async function create_userRide(userid, pickuploc, droploc, vehicle_type, otp, pickupCoords, dropCoords) {
 
     if (!userid || !pickuploc || !droploc) {
         throw new Error("All three fields are required");
     }
 
-    const fares = await calculateFare(pickuploc, droploc);
+    if (!pickupCoords && pickuploc) {
+        try {
+            const pick = await mapsService.getAddressCoordinates(pickuploc);
+            if (pick) pickupCoords = { lat: pick.latitude, lng: pick.longitude };
+        } catch (e) {}
+    }
+
+    if (!dropCoords && droploc) {
+        try {
+            const drop = await mapsService.getAddressCoordinates(droploc);
+            if (drop) dropCoords = { lat: drop.latitude, lng: drop.longitude };
+        } catch (e) {}
+    }
+
+    const { distance, duration } = await mapsService.getDistanceTime(pickuploc, droploc);
+    const distanceInKm = parseFloat(distance) || 0;
+
+    const durationStr = duration || "";
+    const days = parseInt(durationStr.match(/(\d+) days?/)?.[1] || 0);
+    const hours = parseInt(durationStr.match(/(\d+) hours?/)?.[1] || 0);
+    const minutes = parseInt(durationStr.match(/(\d+) minutes?/)?.[1] || 0);
+    const totalMinutes = (days * 1440) + (hours * 60) + minutes;
+
+    const fares = {
+        auto: Math.round(30 + (distanceInKm * 12) + (totalMinutes * 0.5)),
+        car: Math.round(50 + (distanceInKm * 16) + (totalMinutes * 1)),
+        motorcycle: Math.round(20 + (distanceInKm * 8) + (totalMinutes * 0.3))
+    };
+
+    const chosenVehicle = vehicle_type || 'car';
+    const chosenFare = fares[chosenVehicle] || fares.car;
 
     const user_ride = await rideModel.create({
         userid: userid,
         pickuploc: pickuploc,
         droploc: droploc,
-        fare: fares[vehicle_type],
-        otp: otp
+        pickupCoords: pickupCoords,
+        dropCoords: dropCoords,
+        vehicle_type: chosenVehicle,
+        fare: chosenFare,
+        otp: otp,
+        distance: distanceInKm,
+        duration: totalMinutes
     });
+
+    await user_ride.populate('userid');
 
     return user_ride;
 }

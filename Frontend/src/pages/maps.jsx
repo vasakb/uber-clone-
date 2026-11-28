@@ -15,6 +15,7 @@ import { SocketContext } from '../SocketContext'
 import gsap from 'gsap'
 import {useGSAP} from '@gsap/react'
 import { Navigate, useNavigate } from 'react-router-dom'
+import LiveTracking from '../components/LiveTracking'
 
 const maps = () => {
   
@@ -32,6 +33,8 @@ const maps = () => {
   
 
   const [droploc, setdroploc] = useState("");
+  const [dropCoords, setdropCoords] = useState(null);
+  const [pickupCoords, setpickupCoords] = useState(null);
   const [driverpannelOpen, setdriverpannelOpen] = useState(false);
   const [ride_started_open, setride_started_open] = useState(false);
   const [suggestions, setSuggestions] = useState([]);
@@ -90,6 +93,7 @@ const maps = () => {
 
       if (isCurrent && response.data && response.data.length > 0) {
         setSuggestions(response.data);
+        
       }
 
     } catch (error) {
@@ -148,6 +152,8 @@ const maps = () => {
     console.log("status_updated_ride :",data);
 
     setStatus_updated_ride(data);
+    if (data?.dropCoords) setdropCoords(data.dropCoords);
+    if (data?.pickupCoords) setpickupCoords(data.pickupCoords);
 
     setConfirmRideOpen(false);
     setdriverpannelOpen(true);
@@ -161,6 +167,8 @@ const maps = () => {
     setride_started_open(true);
     if (data) {
       setmodified_ride(data);
+      if (data.dropCoords) setdropCoords(data.dropCoords);
+      if (data.pickupCoords) setpickupCoords(data.pickupCoords);
     }
     console.log("dear user your ride has started !!", data);
   })
@@ -356,11 +364,15 @@ const maps = () => {
   return (
     <div id='parent' className='relative h-screen w-screen flex justify-end ' >
       
-      <div className='absolute top-0 left-0 h-[70%] w-full ' >
-          <img src="../src/assets/map_gif_img.gif" className=' h-full w-full object-cover ' alt="" />
+      <div className='absolute top-0 left-0 h-[70%] w-full z-0' >
+          <LiveTracking 
+            dropCoords={dropCoords}
+            pickupCoords={pickupCoords}
+            rideStarted={ride_started_open || !!status_updated_ride}
+          />
       </div>
   
-      <div id='main' className='flex flex-col absolute bottom-0 w-full {border-2 border-pink-500} bg-white p-[5px]'>
+      <div id='main' className='flex flex-col absolute bottom-0 w-full z-20 bg-white p-[5px]'>
 
         <div id='details_cont' className='f-fit w-full px-[17px] bg-white {/*border-2 border-blue-500*/} ' >
           
@@ -453,11 +465,13 @@ const maps = () => {
             setdrop_loc_chosen={setdrop_loc_chosen}
             setpickuploc={setpickuploc}
             setdroploc={setdroploc}
+            setdropCoords={setdropCoords}
+            setpickupCoords={setpickupCoords}
           />
         </div>
       </div>
 
-      <div ref={vehic_panelRef} className='w-full absolute top-[40vh] translate-y-full hidden h-fit {border-2 border-orange-500}'>
+      <div ref={vehic_panelRef} className='w-full absolute top-[40vh] z-30 translate-y-full hidden h-fit'>
           <VehiclePanel 
             fare={fare}
             setvehicle_type={setvehicle_type}
@@ -466,12 +480,14 @@ const maps = () => {
           />
       </div>
 
-      <div ref={confirmRide_pannel} className='absolute top-[24vh] translate-y-full hidden w-full h-fit {border-2 border-indigo-800}'>
+      <div ref={confirmRide_pannel} className='absolute top-[24vh] z-30 translate-y-full hidden w-full h-fit'>
           <BookRide_pannel 
             pickuploc={pickuploc} 
             droploc={droploc} 
             fare={fare}
             vehicle_type={vehicle_type}
+            pickupCoords={pickupCoords}
+            dropCoords={dropCoords}
             setConfirmRideOpen={setConfirmRideOpen} 
             setdriverpannelOpen={setdriverpannelOpen}
           />

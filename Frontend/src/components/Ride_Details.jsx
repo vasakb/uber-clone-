@@ -1,6 +1,9 @@
 
 import React, { useState } from 'react'
 import axios from 'axios'
+import uber_car from '../assets/uber_car.png'
+import uber_moto from '../assets/uber_moto.jpg'
+import uber_auto from '../assets/uber_auto.jpg'
 
 const Ride_Details = (props) => {
 
@@ -8,14 +11,26 @@ const Ride_Details = (props) => {
     setride_details_open={setride_details_open}
     setcaptain_confirmed_open={setcaptain_confirmed_open}
     ride_info={ride_info}
-
+    setride_info={setride_info}
   */
 
   const [otp, setOtp] = useState('');
   const [loading, setLoading] = useState(false);
 
+  const passengerName = props.ride_info?.userid?.fullname?.firstname
+    ? `${props.ride_info.userid.fullname.firstname} ${props.ride_info.userid.fullname.lastname || ''}`.trim()
+    : "Passenger";
+
+  const vehicleType = props.ride_info?.vehicle_type || 'car';
+  const vehicleImage = vehicleType === 'motorcycle'
+    ? uber_moto
+    : vehicleType === 'auto'
+    ? uber_auto
+    : uber_car;
+
   async function startRide(){
     try{
+      setLoading(true);
       const response = await axios.post(`${import.meta.env.VITE_BASE_URL}/rides/start_ride`,
         {
           rideId: props.ride_info?._id
@@ -27,17 +42,15 @@ const Ride_Details = (props) => {
         }
       );
 
-      /* response = {
-        ---
-        ---
-        data:{
-          modified_ride object
-        }
-      } */
-
+      if (response.data && props.setride_info) {
+        props.setride_info(response.data);
+      }
     }
     catch(err){
       console.log("Error updating ride status:", err.message);
+    }
+    finally {
+      setLoading(false);
     }
   }
   
@@ -59,25 +72,25 @@ const Ride_Details = (props) => {
       </div>
 
       {/* Passenger Details */}
-      <div className='mt-5 flex items-center justify-between rounded-xl bg-gray-100 p-3'>
+      <div className='mt-4 flex items-center justify-between rounded-xl bg-gray-100 p-3'>
 
-        <div className='flex items-center gap-3'>
-          <div className='flex h-12 w-12 items-center justify-center rounded-full bg-gray-300'>
+        <div className='flex items-center gap-3 min-w-0'>
+          <div className='flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-gray-300'>
             <i className='ri-user-fill text-2xl text-gray-600'></i>
           </div>
 
-          <div>
-            <h3 className='font-bold text-gray-800'>
-              Passenger Name
+          <div className='truncate'>
+            <h3 className='font-bold text-gray-800 capitalize truncate'>
+              {passengerName}
             </h3>
 
             <p className='text-xs text-gray-500'>
-              Regular Customer
+              Customer
             </p>
           </div>
         </div>
 
-        <div className='text-right'>
+        <div className='text-right shrink-0 pl-2'>
           <h3 className='font-bold text-gray-800'>
             4.8
             <i className='ri-star-fill ml-1 text-yellow-500'></i>
@@ -95,13 +108,17 @@ const Ride_Details = (props) => {
 
         <div className='text-center'>
           <i className='ri-route-line text-xl text-gray-600'></i>
-          <h3 className='mt-1 font-bold text-gray-800'>12.5 KM</h3>
+          <h3 className='mt-1 font-bold text-gray-800'>
+            {props.ride_info?.distance ? `${props.ride_info.distance} KM` : "Distance"}
+          </h3>
           <p className='text-xs text-gray-500'>Distance</p>
         </div>
 
         <div className='text-center'>
           <i className='ri-time-line text-xl text-gray-600'></i>
-          <h3 className='mt-1 font-bold text-gray-800'>25 Min</h3>
+          <h3 className='mt-1 font-bold text-gray-800'>
+            {props.ride_info?.duration ? `${props.ride_info.duration} Min` : "Duration"}
+          </h3>
           <p className='text-xs text-gray-500'>Duration</p>
         </div>
 
@@ -114,16 +131,16 @@ const Ride_Details = (props) => {
       </div>
 
       {/* Pickup Location */}
-      <div className='mt-5 flex gap-4 border-b border-gray-200 py-3'>
+      <div className='mt-4 flex gap-4 border-b border-gray-200 py-3'>
 
         <i className='ri-map-pin-user-fill text-xl text-green-600'></i>
 
-        <div>
+        <div className='min-w-0 flex-1'>
           <h4 className='text-sm font-bold text-gray-800'>
             Pickup Location
           </h4>
 
-          <p className='mt-1 text-sm text-gray-500'>
+          <p className='mt-1 text-sm text-gray-500 truncate'>
             {props.ride_info?.pickuploc || "Pickup location address goes here"}
           </p>
         </div>
@@ -135,12 +152,12 @@ const Ride_Details = (props) => {
 
         <i className='ri-map-pin-fill text-xl text-red-500'></i>
 
-        <div>
+        <div className='min-w-0 flex-1'>
           <h4 className='text-sm font-bold text-gray-800'>
             Drop Location
           </h4>
 
-          <p className='mt-1 text-sm text-gray-500'>
+          <p className='mt-1 text-sm text-gray-500 truncate'>
             {props.ride_info?.droploc || "Drop location address goes here"}
           </p>
         </div>
@@ -152,20 +169,14 @@ const Ride_Details = (props) => {
 
         <div className='flex items-center gap-3'>
           <img 
-            src={
-              props.ride_info?.vehicle_type === 'motorcycle'
-                ? "https://www.uber-assets.com/image/upload/f_auto,q_auto:eco,c_fill,h_368,w_552/v1649231091/assets/2c/7fa194-c954-49b2-9c6d-a3b8601370f5/original/Uber_Moto_orange_312x208_pixels_Mobile.png"
-                : props.ride_info?.vehicle_type === 'auto'
-                ? "https://www.uber-assets.com/image/upload/f_auto,q_auto:eco,c_fill,h_368,w_552/v1648431773/assets/1d/db8c56-0204-4ce4-81ce-56a11a07fe98/original/Uber_Auto_558x372_pixels_Desktop.png"
-                : "https://www.uber-assets.com/image/upload/f_auto,q_auto:eco,c_fill,h_368,w_552/v1548646935/assets/64/93c255-87c8-4e2e-9429-cf709bf1b838/original/UberX.png"
-            }
+            src={vehicleImage}
             alt="Vehicle"
             className="h-10 w-16 object-contain"
           />
 
           <div>
             <h4 className='text-sm font-bold text-gray-800 capitalize'>
-              {props.ride_info?.vehicle_type || "UberGo"}
+              {props.ride_info?.vehicle_type === 'motorcycle' ? 'Moto' : props.ride_info?.vehicle_type === 'auto' ? 'UberAuto' : 'UberGo'}
             </h4>
             <p className='text-xs text-gray-500'>Fare: ₹{props.ride_info?.fare || "0"}</p>
           </div>

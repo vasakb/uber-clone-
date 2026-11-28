@@ -8,6 +8,7 @@ import gsap from 'gsap'
 import { useGSAP } from '@gsap/react';
 import { CaptainDataContext } from '../CaptainContext';
 import { SocketContext } from '../SocketContext';
+import LiveTracking from '../components/LiveTracking';
 
 const CaptainHome = () => {
 
@@ -69,23 +70,30 @@ const CaptainHome = () => {
   /* animation for ride popup */
   useGSAP(() => {
     if (ride_popup_open) {
+      if (ridedetails_pannel.current) {
+        gsap.killTweensOf(ridedetails_pannel.current);
+        gsap.set(ridedetails_pannel.current, { display: "none", transform: "translateY(100%)" });
+      }
+      if (captain_confirmed_pannel.current) {
+        gsap.killTweensOf(captain_confirmed_pannel.current);
+        gsap.set(captain_confirmed_pannel.current, { display: "none", transform: "translateY(100%)" });
+      }
       gsap.set(ridepopup.current, {
         display: "block"
       })
       gsap.to(ridepopup.current, {
         transform: "translateY(0)",
-        duration: 0.6,
-        ease: "power2.inOut"
+        duration: 0.5,
+        ease: "power2.out"
       })
     }
     else {
       gsap.to(ridepopup.current, {
         transform: "translateY(100%)",
-        duration: 0.6,
-        ease: "power2.inOut",
-
+        duration: 0.5,
+        ease: "power2.in",
         onComplete: () => {
-          gsap.to(ridepopup.current, {
+          gsap.set(ridepopup.current, {
             display: "none"
           })
         }
@@ -95,32 +103,34 @@ const CaptainHome = () => {
 
   /* ride details pannel animation */
   useGSAP(() => {
-
     if (ride_details_open) {
-
+      if (ridepopup.current) {
+        gsap.killTweensOf(ridepopup.current);
+        gsap.set(ridepopup.current, { display: "none", transform: "translateY(100%)" });
+      }
+      if (captain_confirmed_pannel.current) {
+        gsap.killTweensOf(captain_confirmed_pannel.current);
+        gsap.set(captain_confirmed_pannel.current, { display: "none", transform: "translateY(100%)" });
+      }
       gsap.set(ridedetails_pannel.current, {
         display: "block"
       })
       gsap.to(ridedetails_pannel.current, {
         transform: "translateY(0)",
-        duration: 0.6,
-        ease: "power2.inOut"
+        duration: 0.5,
+        ease: "power2.out"
       })
-
     }
     else {
       gsap.to(ridedetails_pannel.current, {
-
         transform: "translateY(100%)",
-        duration: 0.6,
-        ease: "power2.inOut",
-
+        duration: 0.5,
+        ease: "power2.in",
         onComplete: () => {
-          gsap.to(ridedetails_pannel.current, {
+          gsap.set(ridedetails_pannel.current, {
             display: "none"
           })
         }
-
       })
     }
   }, [ride_details_open])
@@ -128,19 +138,27 @@ const CaptainHome = () => {
   /* captain confirmed pannel animation */
   useGSAP(() => {
     if (captain_confirmed_open) {
+      if (ridedetails_pannel.current) {
+        gsap.killTweensOf(ridedetails_pannel.current);
+        gsap.set(ridedetails_pannel.current, { display: "none", transform: "translateY(100%)" });
+      }
+      if (ridepopup.current) {
+        gsap.killTweensOf(ridepopup.current);
+        gsap.set(ridepopup.current, { display: "none", transform: "translateY(100%)" });
+      }
       gsap.set(captain_confirmed_pannel.current, {
         display: "block"
       })
       gsap.to(captain_confirmed_pannel.current, {
         transform: "translateY(0)",
-        duration: 0.6,
-        ease: "power2.inOut"
+        duration: 0.5,
+        ease: "power2.out"
       })
     } else {
       gsap.to(captain_confirmed_pannel.current, {
         transform: "translateY(100%)",
-        duration: 0.6,
-        ease: "power2.inOut",
+        duration: 0.5,
+        ease: "power2.in",
         onComplete: () => {
           gsap.set(captain_confirmed_pannel.current, {
             display: "none"
@@ -151,19 +169,19 @@ const CaptainHome = () => {
   }, [captain_confirmed_open])
 
   return (
-    <div className='relative h-screen w-full bg-white'>
+    <div className='relative h-screen w-full bg-white overflow-hidden'>
 
       {/* Map */}
-      <div className='absolute top-0 h-2/3 w-full'>
-        <img
-          src="../src/assets/map_gif_img.gif"
-          alt="Map"
-          className='h-full w-full object-cover'
+      <div className='absolute top-0 h-[60%] w-full z-0'>
+        <LiveTracking
+          pickupCoords={ride_info?.pickupCoords}
+          dropCoords={ride_info?.dropCoords}
+          rideStarted={captain_confirmed_open}
         />
       </div>
 
       {/* Captain Dashboard */}
-      <div className='absolute bottom-0 w-full rounded-t-3xl bg-white p-5 shadow-lg'>
+      <div className={`absolute bottom-0 w-full rounded-t-3xl bg-white p-5 shadow-lg z-10 transition-opacity duration-200 ${ride_popup_open || ride_details_open || captain_confirmed_open ? 'opacity-0 pointer-events-none' : 'opacity-100'}`}>
 
         {/* Profile and Earnings */}
         <div className='flex items-center justify-between'>
@@ -225,7 +243,7 @@ const CaptainHome = () => {
       </div>
 
       {/* ride pop up */}
-      <div ref={ridepopup} className='absolute h-fit w-full {border-2 border-red-700} top-[240px] translate-y-full hidden'>
+      <div ref={ridepopup} className='absolute w-full bottom-0 translate-y-full hidden z-30'>
         <Ride_popup
           setride_popup_open={setride_popup_open}
           setride_details_open={setride_details_open}
@@ -235,21 +253,23 @@ const CaptainHome = () => {
       </div>
 
       {/* ride details pannel */}
-      <div ref={ridedetails_pannel} className='absolute h-fit w-full {border-2 border-pink-700} top-[140px] translate-y-full hidden'>
+      <div ref={ridedetails_pannel} className='absolute w-full bottom-0 translate-y-full hidden z-30 max-h-[85vh] overflow-y-auto [&::-webkit-scrollbar]:hidden [scrollbar-width:none]'>
 
         <Ride_Details 
           setride_details_open={setride_details_open}
           setcaptain_confirmed_open={setcaptain_confirmed_open}
           ride_info={ride_info}
+          setride_info={setride_info}
         />
 
       </div>
 
       {/* captain confirmed pannel */}
-      <div ref={captain_confirmed_pannel} className='absolute h-fit w-full top-[200px] translate-y-full hidden z-40'>
+      <div ref={captain_confirmed_pannel} className='absolute w-full bottom-0 translate-y-full hidden z-40 max-h-[85vh] overflow-y-auto [&::-webkit-scrollbar]:hidden [scrollbar-width:none]'>
         <Captain_Confirmed 
           ride_info={ride_info}
           setcaptain_confirmed_open={setcaptain_confirmed_open}
+          setride_info={setride_info}
         />
       </div>
 

@@ -2,12 +2,14 @@ import React, { useState , useContext } from 'react'
 import { Link, useNavigate} from 'react-router-dom';
 import axios from 'axios'
 import { UserDataContext } from '../UserContext'
+import 'remixicon/fonts/remixicon.css'
 
 
 const userlogin = () => {
 
   const [email, setemail] = useState("");
   const [password, setpassword] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
   const [UserData, setUserData] = useState([]);
 
   const {User,setUser}=useContext(UserDataContext);
@@ -57,24 +59,32 @@ const userlogin = () => {
       >
         <h3 className='text-2xl text-black ml-[10px] mt-[20px]'>whats your email?</h3>
         <input 
-          type="text" 
-          className='h-[45px] p-[5px] w-[320px] border-2 border-gray-200 ml-[10px] mt-[20px]' 
+          type="email" 
+          className='h-[45px] p-[5px] w-[320px] border-2 border-gray-200 ml-[10px] mt-[20px] outline-none focus:border-black' 
           value={email}
           onChange={(e)=>{
             setemail(e.target.value);
           }}
           placeholder='enter ur email...'
+          required
         />
         <h3 className='text-2xl text-black ml-[10px] mt-[20px]'>Enter Password</h3>
-        <input 
-          type="text" 
-          className='h-[45px] p-[5px] w-[320px] border-2 border-gray-200 ml-[10px] mt-[20px]' 
-          value={password}
-          onChange={(e)=>{
-            setpassword(e.target.value);
-          }}
-          placeholder='enter ur password...'
-        />
+        <div className='relative w-[320px] ml-[10px] mt-[20px]'>
+          <input 
+            type={showPassword ? "text" : "password"} 
+            className='h-[45px] p-[5px] pr-10 w-full border-2 border-gray-200 outline-none focus:border-black' 
+            value={password}
+            onChange={(e)=>{
+              setpassword(e.target.value);
+            }}
+            placeholder='enter ur password...'
+            required
+          />
+          <i 
+            onClick={() => setShowPassword(!showPassword)}
+            className={`${showPassword ? 'ri-eye-off-line' : 'ri-eye-line'} absolute right-3 top-2.5 text-xl text-gray-500 cursor-pointer select-none hover:text-black`}
+          ></i>
+        </div>
         <button
           type="submit"
           className='h-fit w-fit m-auto ml-[10px] px-[140px] rounded-[7px] py-[9px] text-[17px] mt-[30px] bg-gray-900 text-2xl text-amber-50'>

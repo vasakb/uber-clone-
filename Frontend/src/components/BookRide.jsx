@@ -4,6 +4,9 @@ import axios from 'axios'
 import { SocketContext } from "../SocketContext";
 import { useContext } from "react";
 import DriverInfo from "./driver_info";
+import uber_car from '../assets/uber_car.png';
+import uber_moto from '../assets/uber_moto.jpg';
+import uber_auto from '../assets/uber_auto.jpg';
 
 
 function BookRide_pannel(props) {
@@ -25,7 +28,9 @@ function BookRide_pannel(props) {
         {
           pickuploc: props.pickuploc,
           droploc: props.droploc,
-          vehicle_type: props.vehicle_type || "car"
+          vehicle_type: props.vehicle_type || "car",
+          pickupCoords: props.pickupCoords,
+          dropCoords: props.dropCoords
         },
         {
           headers: {
@@ -69,12 +74,12 @@ function BookRide_pannel(props) {
         <img
           src={
             props.vehicle_type === 'motorcycle'
-              ? "https://www.uber-assets.com/image/upload/f_auto,q_auto:eco,c_fill,h_368,w_552/v1649231091/assets/2c/7fa194-c954-49b2-9c6d-a3b8601370f5/original/Uber_Moto_orange_312x208_pixels_Mobile.png"
+              ? uber_moto
               : props.vehicle_type === 'auto'
-              ? "https://www.uber-assets.com/image/upload/f_auto,q_auto:eco,c_fill,h_368,w_552/v1648431773/assets/1d/db8c56-0204-4ce4-81ce-56a11a07fe98/original/Uber_Auto_558x372_pixels_Desktop.png"
-              : "https://www.uber-assets.com/image/upload/f_auto,q_auto:eco,c_fill,h_368,w_552/v1548646935/assets/64/93c255-87c8-4e2e-9429-cf709bf1b838/original/UberX.png"
+              ? uber_auto
+              : uber_car
           }
-          className="h-full w-auto object-contain"
+          className="h-full w-auto object-contain rounded"
           alt="Vehicle"
         />
 

@@ -3,12 +3,14 @@ import React, { useState, useContext } from 'react'
 import { Link , useNavigate} from 'react-router-dom'
 import axios from 'axios'
 import { CaptainDataContext } from '../CaptainContext'
+import 'remixicon/fonts/remixicon.css'
 
   const CaptainLogin =  () => {
 
   const { Captain, setCaptain } = useContext(CaptainDataContext);
   const [email, setemail] = useState("");
   const [password, setpassword] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
   const [error_msg, seterror_msg] = useState("");
 
   const navigate=useNavigate();
@@ -91,15 +93,22 @@ import { CaptainDataContext } from '../CaptainContext'
             Password
           </label>
 
-          <input
-            type="password"
-            placeholder="Enter your password"
-            value={password}
-            onChange={(e)=>{
-              setpassword(e.target.value)
-            }}
-            className="w-full rounded-lg border border-gray-300 px-4 py-3.5 text-base text-gray-900 outline-none focus:border-yellow-500 focus:ring-1 focus:ring-yellow-500"
-          />
+          <div className="relative">
+            <input
+              type={showPassword ? "text" : "password"}
+              placeholder="Enter your password"
+              value={password}
+              onChange={(e)=>{
+                setpassword(e.target.value)
+              }}
+              className="w-full rounded-lg border border-gray-300 px-4 py-3.5 pr-11 text-base text-gray-900 outline-none focus:border-yellow-500 focus:ring-1 focus:ring-yellow-500"
+              required
+            />
+            <i
+              onClick={() => setShowPassword(!showPassword)}
+              className={`${showPassword ? 'ri-eye-off-line' : 'ri-eye-line'} absolute right-3.5 top-3.5 text-xl text-gray-500 cursor-pointer select-none hover:text-gray-800`}
+            ></i>
+          </div>
 
           {error_msg && (
             <p className="text-red-500 text-sm mt-3 text-center">{error_msg}</p>
