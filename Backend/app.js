@@ -1,44 +1,66 @@
-const dotenv=require('dotenv');
+const dotenv = require('dotenv');
 dotenv.config();
-const express=require('express')
-const app=express();
-const mongoose=require('mongoose')
-const bcrypt=require('bcrypt')
-const cors=require('cors');
-const userController=require("./controllers/userController.js");
-const userRoutes=require("./routes/userRoutes.js");
-const captainRouter=require("./routes/captainRouter.js");
-const mapsRouter=require("./routes/mapsRoutes.js");
-const rideRouter=require("./routes/rideRouter.js");
-const cookieparser=require('cookie-parser');
+const express = require('express');
+const app = express();
+const mongoose = require('mongoose');
+const bcrypt = require('bcrypt');
+const cors = require('cors');
+const userController = require("./controllers/userController.js");
+const userRoutes = require("./routes/userRoutes.js");
+const captainRouter = require("./routes/captainRouter.js");
+const mapsRouter = require("./routes/mapsRoutes.js");
+const rideRouter = require("./routes/rideRouter.js");
+const cookieparser = require('cookie-parser');
+
+// Allowed origins for CORS (production + development fallbacks)
+const allowedOrigins = [
+    "http://localhost:5173",
+    "http://localhost:3000",
+    "http://127.0.0.1:5173",
+    "http://127.0.0.1:3000"
+];
+
+if (process.env.FRONTEND_URL) {
+    const customOrigins = process.env.FRONTEND_URL
+        .split(',')
+        .map(url => url.trim().replace(/\/$/, ''))
+        .filter(Boolean);
+    allowedOrigins.push(...customOrigins);
+}
+
+const isOriginAllowed = (origin) => {
+    if (!origin) return true; // Allow non-browser requests (e.g. mobile apps, curl)
+    if (process.env.NODE_ENV !== 'production') return true; // Local development
+    return allowedOrigins.includes(origin);
+};
 
 app.use(express.json());
-app.use(express.urlencoded({extended:true}));
+app.use(express.urlencoded({ extended: true }));
+
 app.use(cors({
-    origin: true,
-    credentials: true
+    origin: (origin, callback) => {
+        if (isOriginAllowed(origin)) {
+            callback(null, true);
+        } else {
+            callback(new Error(`CORS policy blocked access from origin: ${origin}`));
+        }
+    },
+    credentials: true,
+    methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],
+    allowedHeaders: ['Content-Type', 'Authorization', 'X-Requested-With', 'Accept']
 }));
+
 app.use(cookieparser());
 
-app.use("/users",userRoutes);
-//if the url begins with /users then remove the /users part and go to the userRoutes file
-app.use("/captain",captainRouter);
-app.use("/captains",captainRouter);
+app.use("/users", userRoutes);
+app.use("/captain", captainRouter);
+app.use("/captains", captainRouter);
+app.use("/maps", mapsRouter);
+app.use("/rides", rideRouter);
 
-app.use("/maps",mapsRouter);
-//if the url begins with "/maps" then remove the /maps part and go to the mapsRouter file
-
-app.use("/rides",rideRouter);
-//if the url begins with /rides then remove the "/rides" part from the url and go to ridesRouter.js file
-
-
-
-//for testing purpose 
-app.get("/",(req,res)=>{
+// Health check endpoint
+app.get("/", (req, res) => {
     res.send("Hello World!!");
 });
 
-
-module.exports=app;
-
-
+module.exports = app;

@@ -2,6 +2,14 @@ const captainModel=require('../models/captain-model');
 const expressValidator=require('express-validator');
 const mapsService=require('../services/mapsService');
 
+const isProduction = process.env.NODE_ENV === "production";
+
+const cookieOptions = {
+    httpOnly: true,
+    secure: isProduction,               // true over HTTPS in production, false for local HTTP
+    sameSite: isProduction ? "none" : "lax" // "none" allows cross-domain cookies between Render & Vercel
+};
+
 const createCaptain = async function(req,res,next){
     
     /* lets supposse our post request looks like this 
@@ -62,7 +70,7 @@ const createCaptain = async function(req,res,next){
 
         //generate a token --> store it inside a cookie and send it to the client 
         const token = captain.generateToken();
-        res.cookie("token",token);
+        res.cookie("token", token, cookieOptions);
 
         return res.status(201).json({message:"captain created sucessfully!!!", captain: captain, token: token});
     } catch (err) {
@@ -112,7 +120,7 @@ const captainLogin= async function(req,res,next){
 
     //genarate a token --> store it inside a cookie and ---> send the cookie to the client 
     const token = await captain.generateToken();
-    res.cookie("token",token);
+    res.cookie("token", token, cookieOptions);
 
     return res.status(200).json({message:"Captain can login !!",captain:captain,token:token})
 }

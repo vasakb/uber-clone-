@@ -4,6 +4,14 @@ const expressValidator = require('express-validator');
 const userModel = require('../models/userModel.js');
 const isLoggedIn = require('../middlewares/isLoggedIn.js');
 
+const isProduction = process.env.NODE_ENV === "production";
+
+const cookieOptions = {
+    httpOnly: true,
+    secure: isProduction,               // true over HTTPS in production, false for local HTTP
+    sameSite: isProduction ? "none" : "lax" // "none" allows cross-domain cookies between Render & Vercel
+};
+
 const registerUser = async function(req, res, next) {
 
     const errors = expressValidator.validationResult(req);
@@ -30,7 +38,7 @@ const registerUser = async function(req, res, next) {
     const req_user = await userModel.findOne({ email: req.body.email });
 
     if (req_user) {
-        return res.send("user already exists !! ");
+        return res.status(409).json({ message: "User already exists with this email" });
     }
 
     // Create the user
@@ -48,11 +56,7 @@ const registerUser = async function(req, res, next) {
     const token = user.generateToken();
 
     // Store the token in a cookie
-    res.cookie("token", token, {
-        httpOnly: true,
-        secure: false,
-        sameSite: "lax"
-    });
+    res.cookie("token", token, cookieOptions);
 
     // Send the response
     res.status(201).json({
@@ -92,11 +96,7 @@ const loginUser = async function(req, res, next) {
     const token = user.generateToken();
 
     // Store the token in a cookie
-    res.cookie("token", token, {
-        httpOnly: true,
-        secure: false,
-        sameSite: "lax"
-    });
+    res.cookie("token", token, cookieOptions);
 
     // Send the response
     res.status(200).json({
@@ -124,11 +124,7 @@ const UserProfile = async function(req, res, next) {
 const logoutUser = async function(req, res, next) {
 
     // Clear the token cookie
-    res.clearCookie("token", {
-        httpOnly: true,
-        secure: false,
-        sameSite: "lax"
-    });
+    res.clearCookie("token", cookieOptions);
 
     res.send("user logged out successfully... !!!");
 };

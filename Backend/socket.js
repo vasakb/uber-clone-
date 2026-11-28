@@ -5,10 +5,38 @@ const captainModel = require('./models/captain-model');
 let io;
 
 function InitializeSocket(server) {
+    const allowedOrigins = [
+        "http://localhost:5173",
+        "http://localhost:3000",
+        "http://127.0.0.1:5173",
+        "http://127.0.0.1:3000"
+    ];
+
+    if (process.env.FRONTEND_URL) {
+        const customOrigins = process.env.FRONTEND_URL
+            .split(',')
+            .map(url => url.trim().replace(/\/$/, ''))
+            .filter(Boolean);
+        allowedOrigins.push(...customOrigins);
+    }
+
+    const isOriginAllowed = (origin) => {
+        if (!origin) return true;
+        if (process.env.NODE_ENV !== 'production') return true;
+        return allowedOrigins.includes(origin);
+    };
+
     io = socketIo(server, {
         cors: {
-            origin: '*',
-            methods: ['GET', 'POST']
+            origin: (origin, callback) => {
+                if (isOriginAllowed(origin)) {
+                    callback(null, true);
+                } else {
+                    callback(new Error(`Socket CORS blocked access from origin: ${origin}`));
+                }
+            },
+            methods: ['GET', 'POST'],
+            credentials: true
         }
     });
 
@@ -16,19 +44,12 @@ function InitializeSocket(server) {
         console.log(`Client connected: ${socket.id}`);
 
         socket.on('join', async (data) => {
-
-            /* data={
-                userId:"catains id",
-                userType:'captain
-            } */
-
             try {
                 const { userId, userType } = data;
 
                 if (userType === 'user') {
                     await userModel.findByIdAndUpdate(userId, { socketID: socket.id });
                     console.log("socketid updated sucessfuly!!...");
-
                 } else if (userType === 'captain') {
                     await captainModel.findByIdAndUpdate(userId, { socketId: socket.id });
                     console.log("socketid updated sucessfuly!!...");
@@ -65,28 +86,7 @@ function SendMessageToSocketId(socketId, messageObject, maybeData) {
         console.log('Socket.io not initialized.');
         return;
     }
-    /* messageObject={
-        event:"stop-ride",
-        data:stopped_ride = {
-            _id :"---",
-            pickuploc:"----",
-            droploc:"----",
-            userid:{
-                ----
-            },
-            captain:{
-                {captain who completed the ride}
-            },
-            staus:'completed'
-        }
-       }
-    } */
-    if (io) {
-        io.to(socketId).emit(messageObject.event, messageObject.data)
-    }
-    else {
-        console.log('socket.io is not initialized...');
-    }
+    io.to(socketId).emit(messageObject.event, messageObject.data);
 }
 
 module.exports = {
@@ -95,4 +95,3 @@ module.exports = {
     initializeSocket: InitializeSocket,
     sendMessageToSocketId: SendMessageToSocketId
 };
-

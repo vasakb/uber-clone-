@@ -1,21 +1,26 @@
-const app=require("./app");
-const http=require('http');
-const port=process.env.PORT || 3000;
-const mongooseConnection=require('./db/db.js');
+require('dotenv').config();
+const app = require("./app");
+const http = require('http');
+const port = process.env.PORT || 3000;
+const connectTodb = require('./db/db.js');
 const { InitializeSocket } = require('./socket');
 
-const server=http.createServer(app); //create an http server for this application 
-//basically
-/* server = {
-    listen: function() { ... },
-    close: function() { ... },
-    address: function() { ... },
-    on: function() { ... },
-    Other properties and methods
-} */
+const server = http.createServer(app);
 
+// Initialize Socket.IO before starting the server
 InitializeSocket(server);
 
-server.listen(port,()=>{
-    console.log(`the server is waiting for requests from the client at port:${port}`)
-})
+// Asynchronous startup: ensure database connection before accepting traffic
+async function startServer() {
+    try {
+        await connectTodb();
+        server.listen(port, () => {
+            console.log(`the server is waiting for requests from the client at port:${port}`);
+        });
+    } catch (err) {
+        console.error("Fatal Error: Could not connect to MongoDB. Server startup aborted.", err.message || err);
+        process.exit(1);
+    }
+}
+
+startServer();
