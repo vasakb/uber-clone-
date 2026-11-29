@@ -71,7 +71,7 @@ const CaptainSignup = () => {
   }
 
   return (
-    <div className="min-h-screen w-full bg-white flex flex-col px-6 py-8">
+    <div className="min-h-full w-full bg-white flex flex-col px-6 py-8">
 
       {/* Uber Logo */}
       <h1 className="text-4xl font-semibold text-black">

@@ -169,7 +169,7 @@ const CaptainHome = () => {
   }, [captain_confirmed_open])
 
   return (
-    <div className='relative h-screen w-full bg-white overflow-hidden'>
+    <div className='relative h-full w-full bg-white overflow-hidden'>
 
       {/* Map */}
       <div className='absolute top-0 h-[60%] w-full z-0'>
@@ -253,7 +253,7 @@ const CaptainHome = () => {
       </div>
 
       {/* ride details pannel */}
-      <div ref={ridedetails_pannel} className='absolute w-full bottom-0 translate-y-full hidden z-30 max-h-[85vh] overflow-y-auto [&::-webkit-scrollbar]:hidden [scrollbar-width:none]'>
+      <div ref={ridedetails_pannel} className='absolute w-full bottom-0 translate-y-full hidden z-30 max-h-[85%] overflow-y-auto [&::-webkit-scrollbar]:hidden [scrollbar-width:none]'>
 
         <Ride_Details 
           setride_details_open={setride_details_open}
@@ -265,7 +265,7 @@ const CaptainHome = () => {
       </div>
 
       {/* captain confirmed pannel */}
-      <div ref={captain_confirmed_pannel} className='absolute w-full bottom-0 translate-y-full hidden z-40 max-h-[85vh] overflow-y-auto [&::-webkit-scrollbar]:hidden [scrollbar-width:none]'>
+      <div ref={captain_confirmed_pannel} className='absolute w-full bottom-0 translate-y-full hidden z-40 max-h-[85%] overflow-y-auto [&::-webkit-scrollbar]:hidden [scrollbar-width:none]'>
         <Captain_Confirmed 
           ride_info={ride_info}
           setcaptain_confirmed_open={setcaptain_confirmed_open}

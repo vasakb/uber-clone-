@@ -25,7 +25,7 @@ const ThankYou_Panel = (props) => {
       </div>
 
       {/* Thank You GIF */}
-      <div className='flex h-[360px] w-full items-center justify-center overflow-hidden'>
+      <div className='flex h-[230px] w-full items-center justify-center overflow-hidden'>
         <img
           src={thank_you_gif}
           alt="Thank you for riding"

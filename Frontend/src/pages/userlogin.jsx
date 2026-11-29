@@ -46,26 +46,26 @@ const userlogin = () => {
   }
 
   return (
-    <div className='min-h-screen w-screen flex flex-col justify-between'>
+    <div className='min-h-full w-full bg-white flex flex-col justify-between px-6 py-8'>
       
       <div>
-        <div className='h-fit w-screen bg-none text-4xl ml-[10px] mt-[10px] pl-[12px] text-black font-semibold'>Uber</div>
+        <h1 className='text-4xl font-semibold text-black'>Uber</h1>
         
-        <form onSubmit={submitHandler} className='h-fit flex flex-col w-fit mt-[45px] pl-[12px]'>
+        <form onSubmit={submitHandler} className='mt-8 flex flex-col w-full'>
           
           {errorMessage && (
-            <div className='ml-[10px] mb-4 p-3 w-[320px] bg-red-50 border border-red-200 text-red-700 text-sm rounded-md'>
+            <div className='mb-4 p-3 w-full bg-red-50 border border-red-200 text-red-700 text-sm rounded-md'>
               {errorMessage}
             </div>
           )}
 
-          <h3 className='text-2xl text-black ml-[10px] mt-[10px]'>whats your email?</h3>
+          <h3 className='text-2xl text-black'>whats your email?</h3>
           <input 
             type="email" 
             name="email"
             id="user-email"
             autoComplete="username email"
-            className='h-[45px] p-[5px] w-[320px] border-2 border-gray-200 ml-[10px] mt-[20px] outline-none focus:border-black rounded-md' 
+            className='h-[45px] px-3 w-full border-2 border-gray-200 mt-3 outline-none focus:border-black rounded-md' 
             value={email}
             onChange={(e)=>{
               setemail(e.target.value);
@@ -73,14 +73,14 @@ const userlogin = () => {
             placeholder='enter ur email...'
             required
           />
-          <h3 className='text-2xl text-black ml-[10px] mt-[20px]'>Enter Password</h3>
-          <div className='relative w-[320px] ml-[10px] mt-[20px]'>
+          <h3 className='text-2xl text-black mt-5'>Enter Password</h3>
+          <div className='relative w-full mt-3'>
             <input 
               type={showPassword ? "text" : "password"} 
               name="password"
               id="user-password"
               autoComplete="current-password"
-              className='h-[45px] p-[5px] pr-10 w-full border-2 border-gray-200 outline-none focus:border-black rounded-md' 
+              className='h-[45px] px-3 pr-10 w-full border-2 border-gray-200 outline-none focus:border-black rounded-md' 
               value={password}
               onChange={(e)=>{
                 setpassword(e.target.value);
@@ -96,11 +96,11 @@ const userlogin = () => {
           <button
             type="submit"
             disabled={loading}
-            className='h-fit w-[320px] ml-[10px] py-[12px] rounded-[7px] text-[18px] font-medium mt-[30px] bg-black text-white hover:bg-gray-800 disabled:opacity-50 transition'>
+            className='w-full py-[12px] rounded-[7px] text-[18px] font-medium mt-6 bg-black text-white hover:bg-gray-800 disabled:opacity-50 transition'>
               {loading ? "Logging in..." : "Login"}
           </button>
           
-          <div className="ml-[10px] mt-[20px] flex items-center gap-2">
+          <div className="mt-4 flex items-center gap-2">
             <h3 className="text-[16px] text-gray-700">
               New here?
             </h3>
@@ -116,8 +116,8 @@ const userlogin = () => {
         </form>
       </div>
 
-      <div className='pb-10'>
-        <Link to={'/captain_signup'} className='block w-[320px] mx-auto text-center py-[12px] rounded-[7px] text-[18px] font-medium bg-[#10b461] text-white hover:bg-[#0ea254] transition'>
+      <div className='pb-4'>
+        <Link to={'/captain_signup'} className='block w-full text-center py-[12px] rounded-[7px] text-[18px] font-medium bg-[#10b461] text-white hover:bg-[#0ea254] transition'>
           Sign up as Captain
         </Link>
       </div>

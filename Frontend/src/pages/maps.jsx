@@ -40,6 +40,7 @@ const maps = () => {
   const [suggestions, setSuggestions] = useState([]);
   const [errorMessage, setErrorMessage] = useState("");
   
+  const parentRef = useRef(null);
   const loc_panelRef=useRef(null);
   const vehic_panelRef=useRef(null);
   const confirmRide_pannel=useRef(null);
@@ -188,8 +189,9 @@ const maps = () => {
   //animation for locations pannel
   useGSAP(()=>{
     if(locationpanelOpen){
+      const panelHeight = Math.max(240, (parentRef.current?.clientHeight || 667) - 275);
       gsap.to(loc_panelRef.current,{
-        height: "70vh",
+        height: panelHeight,
         duration: 0.8,
         ease: 'power2.inOut'
       })   
@@ -362,7 +364,7 @@ const maps = () => {
   }, [ThankYou_Panel_open])
 
   return (
-    <div id='parent' className='relative h-screen w-screen flex justify-end ' >
+    <div id='parent' ref={parentRef} className='relative h-full w-full flex justify-end overflow-hidden' >
       
       <div className='absolute top-0 left-0 h-[70%] w-full z-0' >
           <LiveTracking 
@@ -471,7 +473,7 @@ const maps = () => {
         </div>
       </div>
 
-      <div ref={vehic_panelRef} className='w-full absolute top-[40vh] z-30 translate-y-full hidden h-fit'>
+      <div ref={vehic_panelRef} className='w-full absolute bottom-0 z-30 translate-y-full hidden max-h-[85%] overflow-y-auto [&::-webkit-scrollbar]:hidden [scrollbar-width:none]'>
           <VehiclePanel 
             fare={fare}
             setvehicle_type={setvehicle_type}
@@ -480,7 +482,7 @@ const maps = () => {
           />
       </div>
 
-      <div ref={confirmRide_pannel} className='absolute top-[24vh] z-30 translate-y-full hidden w-full h-fit'>
+      <div ref={confirmRide_pannel} className='absolute bottom-0 z-30 translate-y-full hidden w-full max-h-[90%] overflow-y-auto [&::-webkit-scrollbar]:hidden [scrollbar-width:none]'>
           <BookRide_pannel 
             pickuploc={pickuploc} 
             droploc={droploc} 
@@ -493,11 +495,11 @@ const maps = () => {
           />
       </div>
 
-      <div ref={driver_info_pannel} className='absolute top-[30vh] z-30 translate-y-full hidden w-full h-fit'>
+      <div ref={driver_info_pannel} className='absolute bottom-0 z-30 translate-y-full hidden w-full max-h-[90%] overflow-y-auto [&::-webkit-scrollbar]:hidden [scrollbar-width:none]'>
         <DriverInfo setdriverpannelOpen={setdriverpannelOpen} status_updated_ride={status_updated_ride} />
       </div>
 
-      <div ref={ride_started_pannel} className='absolute top-[30vh] z-30 translate-y-full hidden w-full h-fit'>
+      <div ref={ride_started_pannel} className='absolute bottom-0 z-30 translate-y-full hidden w-full max-h-[90%] overflow-y-auto [&::-webkit-scrollbar]:hidden [scrollbar-width:none]'>
         <Ride_Started 
           modified_ride={modified_ride} 
           status_updated_ride={status_updated_ride} 
@@ -505,7 +507,7 @@ const maps = () => {
         />
       </div>
 
-      <div ref={thankyou_pannel} className='absolute top-[20vh] z-40 translate-y-full hidden w-full h-fit'>
+      <div ref={thankyou_pannel} className='absolute bottom-0 z-40 translate-y-full hidden w-full max-h-[92%] overflow-y-auto [&::-webkit-scrollbar]:hidden [scrollbar-width:none]'>
         <ThankYou_Panel setThankYou_Panel_open={setThankYou_Panel_open} />
       </div>
 

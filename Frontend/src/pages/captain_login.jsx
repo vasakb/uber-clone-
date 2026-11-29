@@ -45,7 +45,7 @@ import 'remixicon/fonts/remixicon.css'
   }
 
   return (
-    <div className="min-h-screen w-full bg-gray-100 flex flex-col">
+    <div className="min-h-full w-full bg-gray-100 flex flex-col">
 
       {/* Header */}
       <header className="bg-black px-6 py-6">
