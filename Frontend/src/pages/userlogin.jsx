@@ -62,6 +62,9 @@ const userlogin = () => {
           <h3 className='text-2xl text-black ml-[10px] mt-[10px]'>whats your email?</h3>
           <input 
             type="email" 
+            name="email"
+            id="user-email"
+            autoComplete="username email"
             className='h-[45px] p-[5px] w-[320px] border-2 border-gray-200 ml-[10px] mt-[20px] outline-none focus:border-black rounded-md' 
             value={email}
             onChange={(e)=>{
@@ -74,6 +77,9 @@ const userlogin = () => {
           <div className='relative w-[320px] ml-[10px] mt-[20px]'>
             <input 
               type={showPassword ? "text" : "password"} 
+              name="password"
+              id="user-password"
+              autoComplete="current-password"
               className='h-[45px] p-[5px] pr-10 w-full border-2 border-gray-200 outline-none focus:border-black rounded-md' 
               value={password}
               onChange={(e)=>{

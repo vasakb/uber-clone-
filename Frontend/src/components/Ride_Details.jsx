@@ -196,9 +196,12 @@ const Ride_Details = (props) => {
         <input 
           type="text" 
           value={otp}
+          maxLength={6}
+          inputMode="numeric"
+          autoComplete="one-time-code"
           onChange={(e) => setOtp(e.target.value)}
-          placeholder="Enter otp..." 
-          className='w-full rounded-xl bg-gray-100 px-4 py-3 text-center text-lg font-bold tracking-widest text-gray-900 outline-none focus:ring-2 focus:ring-green-500'
+          placeholder="Enter 6-digit OTP..." 
+          className='w-full rounded-xl bg-gray-100 px-4 py-3 text-center text-lg font-bold tracking-widest text-gray-900 outline-none focus:ring-2 focus:ring-green-500 font-mono'
         />
       </div>
 

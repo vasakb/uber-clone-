@@ -5,7 +5,7 @@ const crypto = require('crypto');
 
 // Simple function for generating OTP
 function getOtp(num = 6) {
-    const otp = crypto.randomInt(Math.pow(10, num - 1), Math.pow(10, num)).toString();
+    const otp = crypto.randomInt(Math.pow(10, num - 1), Math.pow(10, num)).toString().padStart(num, '0');
     return otp;
 }
 

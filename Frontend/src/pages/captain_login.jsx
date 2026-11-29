@@ -75,12 +75,15 @@ import 'remixicon/fonts/remixicon.css'
         {/* Login Form */}
         <form onSubmit={(e)=>{SubmitHandler(e)}} className="mt-8 bg-white rounded-2xl p-6 shadow-sm">
 
-          <label className="block text-sm font-medium text-gray-800 mb-2">
+          <label htmlFor="captain-email" className="block text-sm font-medium text-gray-800 mb-2">
             Email address
           </label>
 
           <input
             type="email"
+            name="email"
+            id="captain-email"
+            autoComplete="username email"
             placeholder="Enter your email"
             value={email}
             onChange={(e)=>{
@@ -89,13 +92,16 @@ import 'remixicon/fonts/remixicon.css'
             className="w-full rounded-lg border border-gray-300 px-4 py-3.5 text-base text-gray-900 outline-none focus:border-yellow-500 focus:ring-1 focus:ring-yellow-500"
           />
 
-          <label className="block text-sm font-medium text-gray-800 mt-6 mb-2">
+          <label htmlFor="captain-password" className="block text-sm font-medium text-gray-800 mt-6 mb-2">
             Password
           </label>
 
           <div className="relative">
             <input
               type={showPassword ? "text" : "password"}
+              name="password"
+              id="captain-password"
+              autoComplete="current-password"
               placeholder="Enter your password"
               value={password}
               onChange={(e)=>{

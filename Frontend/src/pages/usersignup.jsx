@@ -127,6 +127,9 @@ const signup = () => {
 
           <input
             type="email"
+            name="email"
+            id="user-signup-email"
+            autoComplete="email"
             placeholder="email@example.com"
             value={email}
             onChange={(e) => setemail(e.target.value)}
@@ -141,6 +144,9 @@ const signup = () => {
 
           <input
             type="password"
+            name="password"
+            id="user-signup-password"
+            autoComplete="new-password"
             placeholder="At least 6 characters"
             value={password}
             onChange={(e) => setpassword(e.target.value)}

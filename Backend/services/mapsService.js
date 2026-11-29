@@ -1,6 +1,10 @@
 const axios = require('axios');
 const captainModel = require('../models/captain-model');
 
+const PHOTON_URL = (process.env.PHOTON_API_URL || 'https://photon.komoot.io/api/').replace(/\/?$/, '/');
+const OSRM_URL = (process.env.OSRM_API_URL || 'https://router.project-osrm.org/route/v1/driving/').replace(/\/?$/, '/');
+const GEOAPIFY_URL = (process.env.GEOAPIFY_AUTOCOMPLETE_URL || 'https://api.geoapify.com/v1/geocode/autocomplete');
+
 // Service function for getting coordinates (latitude & longitude)
 const getAddressCoordinates = async (address) => {
     if (!address) {
@@ -10,7 +14,7 @@ const getAddressCoordinates = async (address) => {
     // 1. Try Geoapify if user provided an API key
     if (process.env.GEOAPIFY_API_KEY && process.env.GEOAPIFY_API_KEY !== 'your_actual_api_key') {
         try {
-            const url = `${process.env.GEOAPIFY_AUTOCOMPLETE_URL || 'https://api.geoapify.com/v1/geocode/autocomplete'}?text=${encodeURIComponent(address)}&limit=1&apiKey=${process.env.GEOAPIFY_API_KEY}`;
+            const url = `${GEOAPIFY_URL}?text=${encodeURIComponent(address)}&limit=1&apiKey=${process.env.GEOAPIFY_API_KEY}`;
             const response = await axios.get(url, { timeout: 3500 });
 
             if (response.data?.features?.length > 0) {
@@ -26,30 +30,10 @@ const getAddressCoordinates = async (address) => {
         }
     }
 
-    // 2. Fallback: Nominatim OpenStreetMap
-    try {
-        const nomResponse = await axios.get(
-            `https://nominatim.openstreetmap.org/search?q=${encodeURIComponent(address)}&format=json&limit=1`,
-            {
-                headers: { 'User-Agent': 'UberCloneApp/1.0' },
-                timeout: 4000
-            }
-        );
-
-        if (nomResponse.data?.length > 0) {
-            return {
-                latitude: parseFloat(nomResponse.data[0].lat),
-                longitude: parseFloat(nomResponse.data[0].lon)
-            };
-        }
-    } catch (err) {
-        console.log("Nominatim geocoding error, falling back:", err.message);
-    }
-
-    // 3. Fallback: Photon
+    // 2. Try Photon (fast, reliable OpenStreetMap geocoder)
     try {
         const response = await axios.get(
-            `${process.env.PHOTON_API_URL}?q=${encodeURIComponent(address)}`,
+            `${PHOTON_URL}?q=${encodeURIComponent(address)}&limit=1`,
             { timeout: 3500 }
         );
 
@@ -61,7 +45,27 @@ const getAddressCoordinates = async (address) => {
             };
         }
     } catch (err) {
-        console.log("Photon geocoding error:", err.message);
+        console.log("Photon geocoding error, falling back:", err.message);
+    }
+
+    // 3. Fallback: Nominatim OpenStreetMap
+    try {
+        const nomResponse = await axios.get(
+            `https://nominatim.openstreetmap.org/search?q=${encodeURIComponent(address)}&format=json&limit=1`,
+            {
+                headers: { 'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) UberCloneApp/1.0' },
+                timeout: 4000
+            }
+        );
+
+        if (nomResponse.data?.length > 0) {
+            return {
+                latitude: parseFloat(nomResponse.data[0].lat),
+                longitude: parseFloat(nomResponse.data[0].lon)
+            };
+        }
+    } catch (err) {
+        console.log("Nominatim geocoding error:", err.message);
     }
 
     throw new Error("Address not found");
@@ -72,32 +76,58 @@ const getDistanceTime = async (origin, destination) => {
     const originCoordinates = await getAddressCoordinates(origin);
     const destinationCoordinates = await getAddressCoordinates(destination);
 
-    const response = await axios.get(
-        `${process.env.OSRM_API_URL}${originCoordinates.longitude},${originCoordinates.latitude};${destinationCoordinates.longitude},${destinationCoordinates.latitude}?overview=false`,
-        { timeout: 5000 }
-    );
+    try {
+        const response = await axios.get(
+            `${OSRM_URL}${originCoordinates.longitude},${originCoordinates.latitude};${destinationCoordinates.longitude},${destinationCoordinates.latitude}?overview=false`,
+            { timeout: 5000 }
+        );
 
-    if (!response.data?.routes?.length) {
-        throw new Error("Unable to calculate route");
+        if (response.data?.routes?.length) {
+            const tripDetails = response.data.routes[0];
+            const distance = (tripDetails.distance / 1000).toFixed(2);
+
+            const totalMinutes = Math.round(tripDetails.duration / 60);
+            const days = Math.floor(totalMinutes / 1440);
+            const hours = Math.floor((totalMinutes % 1440) / 60);
+            const minutes = totalMinutes % 60;
+
+            let duration = `${minutes} minutes`;
+            if (hours > 0) duration = `${hours} hours ${duration}`;
+            if (days > 0) duration = `${days} days ${duration}`;
+
+            console.log("Distance in metres:", tripDetails.distance);
+            console.log("Duration in seconds:", tripDetails.duration);
+
+            return {
+                distance: `${distance} km`,
+                duration: `${duration} `
+            };
+        }
+    } catch (osrmErr) {
+        console.log("OSRM routing error, using Haversine calculation fallback:", osrmErr.message);
     }
 
-    const tripDetails = response.data.routes[0];
-    const distance = (tripDetails.distance / 1000).toFixed(2);
-
-    const totalMinutes = Math.round(tripDetails.duration / 60);
-    const days = Math.floor(totalMinutes / 1440);
-    const hours = Math.floor((totalMinutes % 1440) / 60);
-    const minutes = totalMinutes % 60;
-
-    let duration = `${minutes} minutes`;
-    if (hours > 0) duration = `${hours} hours ${duration}`;
-    if (days > 0) duration = `${days} days ${duration}`;
-
-    console.log("Distance in metres:", tripDetails.distance);
-    console.log("Duration in seconds:", tripDetails.duration);
+    // Haversine fallback if OSRM is slow or offline
+    const toRad = (x) => (x * Math.PI) / 180;
+    const R = 6371; // Earth radius in km
+    const dLat = toRad(destinationCoordinates.latitude - originCoordinates.latitude);
+    const dLon = toRad(destinationCoordinates.longitude - originCoordinates.longitude);
+    const a =
+        Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+        Math.cos(toRad(originCoordinates.latitude)) *
+        Math.cos(toRad(destinationCoordinates.latitude)) *
+        Math.sin(dLon / 2) * Math.sin(dLon / 2);
+    const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+    const straightDist = R * c;
+    const roadDist = (straightDist * 1.3).toFixed(2);
+    const estMinutes = Math.max(5, Math.round((roadDist / 30) * 60));
+    const estHours = Math.floor(estMinutes / 60);
+    const remMins = estMinutes % 60;
+    let duration = `${remMins} minutes`;
+    if (estHours > 0) duration = `${estHours} hours ${duration}`;
 
     return {
-        distance: `${distance} km`,
+        distance: `${roadDist} km`,
         duration: `${duration} `
     };
 };
@@ -111,7 +141,7 @@ const getAddressSuggestions = async (curr_address) => {
     // 1. Try Geoapify if user provided an API key
     if (process.env.GEOAPIFY_API_KEY && process.env.GEOAPIFY_API_KEY !== 'your_actual_api_key') {
         try {
-            const url = `${process.env.GEOAPIFY_AUTOCOMPLETE_URL || 'https://api.geoapify.com/v1/geocode/autocomplete'}?text=${encodeURIComponent(curr_address)}&limit=5&apiKey=${process.env.GEOAPIFY_API_KEY}`;
+            const url = `${GEOAPIFY_URL}?text=${encodeURIComponent(curr_address)}&limit=5&apiKey=${process.env.GEOAPIFY_API_KEY}`;
             const response = await axios.get(url, { timeout: 3500 });
 
             if (response.data?.features?.length > 0) {
@@ -145,12 +175,26 @@ const getAddressSuggestions = async (curr_address) => {
         }
     }
 
-    // 2. Fallback: Nominatim OpenStreetMap
+    // 2. Try Photon (OpenStreetMap based, fast, never blocks cloud IPs)
+    try {
+        const response = await axios.get(
+            `${PHOTON_URL}?q=${encodeURIComponent(curr_address)}&limit=5`,
+            { timeout: 3500 }
+        );
+
+        if (response.data?.features?.length > 0) {
+            return response.data.features;
+        }
+    } catch (err) {
+        console.log("Photon suggestions error, falling back:", err.message);
+    }
+
+    // 3. Fallback: Nominatim OpenStreetMap
     try {
         const nomResponse = await axios.get(
             `https://nominatim.openstreetmap.org/search?q=${encodeURIComponent(curr_address)}&format=json&addressdetails=1&limit=5`,
             {
-                headers: { 'User-Agent': 'UberCloneApp/1.0' },
+                headers: { 'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) UberCloneApp/1.0' },
                 timeout: 3500
             }
         );
@@ -172,21 +216,7 @@ const getAddressSuggestions = async (curr_address) => {
             }));
         }
     } catch (err) {
-        console.log("Nominatim suggestions error, falling back:", err.message);
-    }
-
-    // 3. Fallback: Photon
-    try {
-        const response = await axios.get(
-            `${process.env.PHOTON_API_URL}?q=${encodeURIComponent(curr_address)}&limit=5`,
-            { timeout: 3000 }
-        );
-
-        if (response.data?.features?.length > 0) {
-            return response.data.features;
-        }
-    } catch (err) {
-        console.log("Photon suggestions error:", err.message);
+        console.log("Nominatim suggestions error:", err.message);
     }
 
     return [];

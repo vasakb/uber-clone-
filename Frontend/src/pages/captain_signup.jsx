@@ -115,6 +115,9 @@ const CaptainSignup = () => {
 
         <input
           type="email"
+          name="email"
+          id="captain-signup-email"
+          autoComplete="email"
           placeholder="email@example.com"
           value={email}
           onChange={(e)=>{setemail(e.target.value)}}
@@ -128,6 +131,8 @@ const CaptainSignup = () => {
 
         <input
           type="tel"
+          name="tel"
+          autoComplete="tel"
           placeholder="Enter your phone number"
           value={phonenum}
           onChange={(e)=>{setphonenum(e.target.value)}}
@@ -141,6 +146,9 @@ const CaptainSignup = () => {
 
         <input
           type="password"
+          name="password"
+          id="captain-signup-password"
+          autoComplete="new-password"
           placeholder="Enter your password"
           value={password}
           onChange={(e)=>{setpassword(e.target.value)}}

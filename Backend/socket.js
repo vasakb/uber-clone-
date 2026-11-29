@@ -24,7 +24,9 @@ function InitializeSocket(server) {
     const isOriginAllowed = (origin) => {
         if (!origin) return true;
         if (process.env.NODE_ENV !== 'production') return true;
-        return allowedOrigins.includes(origin);
+        if (allowedOrigins.includes(origin)) return true;
+        if (/^https:\/\/.*(uber-clone-frontend|myuber-clone-frontend).*\.vercel\.app$/.test(origin)) return true;
+        return false;
     };
 
     io = socketIo(server, {

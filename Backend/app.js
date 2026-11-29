@@ -32,7 +32,9 @@ if (configuredClientUrl) {
 const isOriginAllowed = (origin) => {
     if (!origin) return true; // Allow non-browser requests (e.g. mobile apps, curl)
     if (process.env.NODE_ENV !== 'production') return true; // Local development
-    return allowedOrigins.includes(origin);
+    if (allowedOrigins.includes(origin)) return true;
+    if (/^https:\/\/.*(uber-clone-frontend|myuber-clone-frontend).*\.vercel\.app$/.test(origin)) return true;
+    return false;
 };
 
 app.use(express.json());

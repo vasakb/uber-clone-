@@ -51,7 +51,7 @@ function DriverInfo(props) {
               <i className="ri-user-fill text-3xl text-gray-500"></i>
             </div>
 
-            <div className="truncate">
+            <div className="min-w-0">
               <h2 className="text-base font-bold text-gray-900 capitalize truncate">
                 {props.status_updated_ride?.captain?.fullname?.firstname 
                   ? `${props.status_updated_ride.captain.fullname.firstname} ${props.status_updated_ride.captain.fullname.lastname || ''}`.trim()
@@ -62,7 +62,7 @@ function DriverInfo(props) {
                 Your driver
               </p>
 
-              <span className="inline-block mt-1 text-xs font-bold bg-gray-200 text-gray-800 px-2 py-0.5 rounded tracking-wider">
+              <span className="inline-block mt-1 text-xs font-bold bg-gray-200 text-gray-800 px-2.5 py-0.5 rounded tracking-wide font-mono whitespace-nowrap">
                 OTP: {props.status_updated_ride?.otp}
               </span>
             </div>
@@ -99,6 +99,22 @@ function DriverInfo(props) {
           </div>
 
         </div>
+
+        {/* OTP Highlight Banner */}
+        {props.status_updated_ride?.otp && (
+          <div className="mx-4 mb-1 flex items-center justify-between rounded-xl bg-amber-50 border border-amber-200 px-4 py-2.5 shadow-sm">
+            <div className="flex items-center gap-2.5">
+              <i className="ri-key-2-fill text-amber-600 text-lg"></i>
+              <div>
+                <p className="text-xs font-bold text-amber-900 uppercase tracking-wide">Ride PIN / OTP</p>
+                <p className="text-[11px] text-amber-700">Share with captain to start ride</p>
+              </div>
+            </div>
+            <span className="text-xl font-black tracking-widest text-gray-900 bg-white px-3 py-1 rounded-lg border border-amber-300 font-mono shadow-inner">
+              {props.status_updated_ride.otp}
+            </span>
+          </div>
+        )}
 
         {/* Action Buttons */}
         <div className="grid grid-cols-3 py-5 border-b border-gray-200">
